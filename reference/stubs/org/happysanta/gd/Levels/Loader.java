@@ -37,18 +37,18 @@ public class Loader {
   }
   m_aI=points[0][0];m_kI=points[0][0];m_faI=0;m_eaI=0;
  }
- public Loader(int rawX,int rawY){rawStartX=rawX;rawStartY=rawY;levels=null;m_saaI=new int[0][2];}
+ public Loader(int rawX,int rawY){rawStartX=rawX;rawStartY=rawY;levels=new Level(0,0,0,new int[0][2]);m_saaI=new int[0][2];}
  public static Loader flat(int rawX,int rawY){
   int[][] points={{0x80000,0x140000},{0x100000,0x140000},{0x180000,0x140000},{0x200000,0x140000},{0x280000,0x140000},{0x300000,0x140000}};
   return new Loader(rawX>>1,rawY>>1,0x280000,points);
  }
- public int _newvI(){return levels==null?rawStartX:levels.startX<<1;}
- public int _avI(){return levels==null?rawStartY:levels.startY<<1;}
+ public int _newvI(){return levels.pointsCount==0?rawStartX:levels.startX<<1;}
+ public int _avI(){return levels.pointsCount==0?rawStartY:levels.startY<<1;}
  public void _ifIIV(int a,int b){}
- public int _intvI(){return levels==null?Integer.MIN_VALUE:levels.points[levels.m_gotoI][0]<<1;}
- public int _dovI(){return levels==null?Integer.MAX_VALUE:levels.points[levels.m_forI][0]<<1;}
+ public int _intvI(){return levels.pointsCount<2?Integer.MIN_VALUE:levels.points[levels.m_gotoI][0]<<1;}
+ public int _dovI(){return levels.pointsCount<2?Integer.MAX_VALUE:levels.points[levels.m_forI][0]<<1;}
  public void _aIIV(int j,int k,int y){
-  if(levels==null||levels.pointsCount<2)return;
+  if(levels.pointsCount<2)return;
   levels._aIIV((j+0x18000)>>1,(k-0x18000)>>1,y>>1);
   k>>=1;j>>=1;
   m_faI=m_faI>=levels.pointsCount-1?levels.pointsCount-1:m_faI;
@@ -66,7 +66,7 @@ public class Loader {
   m_aI=levels.points[m_eaI][0];m_kI=levels.points[m_faI][0];
  }
  public int _anvI(SimpleMenuElement n,int kind){
-  if(levels==null||levels.pointsCount<2)return 2;
+  if(levels.pointsCount<2)return 2;
   int nearCount=0,sumX=0,sumY=0;byte result=2;
   int x=n.x>>1,y=n.y>>1;if(perspectiveEnabled)y-=0x10000;
   for(int i=m_eaI;i<m_faI;i++){
