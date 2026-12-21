@@ -6,8 +6,18 @@ The browser implementation is under [web/](web/). Start a static server from the
 python3 -m http.server 8080
 ```
 
-Open http://localhost:8080/web/.
+Open http://localhost:8080/web/ in a modern browser.
 
-The port loads the original 30 MRG tracks and original visual assets. The browser physics now uses the original six-body/six-state layout and fixed-point integration as its foundation, but input, collision edge cases, rendering and progression are still being ported and verified. It is not yet a complete Android-equivalent release.
+## Controls
 
-See [WEB_PORT.md](WEB_PORT.md) for implementation status and the remaining parity checklist. Tests: `npm run test:web`.
+- `← / →`: rider lean
+- `↑`: throttle
+- `↓`: brake
+- `R`: restart the current track
+- `Esc`: return to the level menu
+
+The on-screen buttons support touch and multitouch. Best times are stored locally in the browser. The PWA manifest and service worker allow installation and offline launch after the first successful load.
+
+The port loads the original 30 MRG tracks and original visual assets. It now has the original six-body/six-state fixed-point physics foundation, basic throttle/brake/lean and wheel torque, terrain contact, perspective track rendering, rider/frame articulation, animated flags and local records. It is still a work in progress: the adaptive collision solver, several crash/finish edge cases, complete menu/progression and exact Android state parity remain unfinished.
+
+See [WEB_PORT.md](WEB_PORT.md) for the implementation status and remaining parity checklist. Run tests with `npm run test:web`.
