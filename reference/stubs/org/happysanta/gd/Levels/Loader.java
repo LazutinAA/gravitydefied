@@ -46,6 +46,10 @@ public class Loader {
   int[][] points={{0x80000,0x150000},{0x100000,0x148000},{0x180000,0x140000},{0x200000,0x138000},{0x280000,0x130000},{0x300000,0x128000}};
   return new Loader(rawX>>1,rawY>>1,0x280000,points);
  }
+ public static Loader curve(int rawX,int rawY){
+  int[][] points={{0x80000,0x150000},{0x100000,0x148000},{0x180000,0x138000},{0x200000,0x130000},{0x280000,0x138000},{0x300000,0x148000}};
+  return new Loader(rawX>>1,rawY>>1,0x280000,points);
+ }
  public int _newvI(){return levels.pointsCount==0?rawStartX:levels.startX<<1;}
  public int _avI(){return levels.pointsCount==0?rawStartY:levels.startY<<1;}
  public void _ifIIV(int a,int b){}
