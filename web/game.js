@@ -36,6 +36,7 @@ function saveSettings(){
 }
 applySettingsUI();
 Object.values(settingInputs).forEach(input=>input?.addEventListener("change",saveSettings));
+playerNameEl?.addEventListener("change",()=>{playerNameEl.value=normalizePlayerName(playerNameEl.value);try{localStorage.setItem(playerNameKey,playerNameEl.value)}catch{}});
 function readRecords(){
  try{
   const saved=JSON.parse(localStorage.getItem(recordKey)||"null");
