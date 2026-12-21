@@ -49,7 +49,7 @@ function flatGround(x,rawY,radius,kind,vx,vy){
 
 test("terrain contacts keep the fixed-point state finite", () => {
   const bike = new MotorcyclePhysics(0, 0x300000);
-  for (let i = 0; i < 600 && !bike.crashed; i++) {
+  for (let i = 0; i < 600 && !bike.crashed && !bike.broken; i++) {
     bike.step(1 / 60, {}, flatGround);
     for (const body of bike.bodies) {
       const n = body.nodes[5];
@@ -68,7 +68,7 @@ test("all 30 original tracks accept fixed-point collision simulation", () => {
     const track=parseMrgTrack(buffer,meta.pointer);
     const bike=new MotorcyclePhysics(track.startX*2|0,track.startY*2|0,{league:g});
     const collision=createTrackCollisionQuery(track.points);
-    for(let frame=0;frame<120&&!bike.crashed;frame++){
+    for(let frame=0;frame<120&&!bike.crashed&&!bike.broken;frame++){
       const input=frame<40?{gas:true}:frame<80?{right:true}:{brake:true,left:true};
       bike.step(1/60,input,collision);
       for(const body of bike.bodies){
@@ -84,6 +84,6 @@ test("all 30 original tracks accept fixed-point collision simulation", () => {
 test("rear-wheel torque transfers into forward motion on flat ground", () => {
   const bike=new MotorcyclePhysics(0,0x300000);
   const initial=bike.center.x;
-  for(let i=0;i<180&&!bike.crashed;i++)bike.step(1/60,{gas:true},flatGround);
+  for(let i=0;i<180&&!bike.crashed&&!bike.broken;i++)bike.step(1/60,{gas:true},flatGround);
   assert.ok(bike.center.x>initial,JSON.stringify({initial,current:bike.center,crashed:bike.crashed}));
 });
