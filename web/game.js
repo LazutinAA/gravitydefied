@@ -121,11 +121,7 @@ function drawBike(){
   }
  };
  ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
- // Original wheel hubs and the five rotating spokes.
- wheel(1,"s_wheel1");wheel(2,"s_wheel2");
- // Main frame and fork, drawn from the original physics anchor points.
- line(p[3],p[1],"#303030",2);line(p[4],p[2],"#303030",2);
- line(p[0],p[3],"#303030",3);line(p[0],p[4],"#303030",3);
+ // Main frame direction is shared by the original engine, fender and rider geometry.
  const dx=p[3].x-p[4].x,dy=p[3].y-p[4].y,d=fpLen(dx,dy)||1;
  const ux=fpDiv(dx,d),uy=fpDiv(dy,d),nx=-uy,ny=ux;
  // Original engine and front-fender attachment offsets.
@@ -138,6 +134,10 @@ function drawBike(){
  const fenderAngle=Math.atan2(a0.y-a4.y,a0.x-a4.x)-Math.PI+Math.PI/12;
  sprite("s_engine",eX,eY,engineAngle);
  sprite("s_fender",fX,fY,fenderAngle);
+ // Original renderer paints engine/fender first, then wheels and their rotating spokes.
+ wheel(1,"s_wheel1");wheel(2,"s_wheel2");
+ line(p[3],p[1],"#303030",2);line(p[4],p[2],"#303030",2);
+ line(p[0],p[3],"#303030",3);line(p[0],p[4],"#303030",3);
  // Rider silhouette: the original three-pose fixed-point skeleton interpolated by lean.
  const D=[[0x2e666,0xfffe999a],[0x3e666,0xfffc6667],[0x51999,0xfffe4000],[0x60000,-42598],[0x49999,6553],[0x10000,0xfffecccd],[13107,0xfffecccd],[0x46666,0x14ccc]];
  const C=[[0x2cccc,-39321],[0x40000,0xfffe0000],[0x60000,0xffff0000],[0x70000,-39321],[0x48000,6553],[16384,0xfffdcccd],[13107,0xfffecccd],[0x46666,0x14ccc]];
