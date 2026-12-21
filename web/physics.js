@@ -70,7 +70,8 @@ export class MotorcyclePhysics {
     const league=[0,1,2,3].includes(this.league)?this.league:1;
     this.massScale=league===0?0x140000:0x140000;
     this.wheelSpring=0x40000;
-    this.damping=3360;
+    this.xI=0x40000;
+    this.damping=6553;
     this.bodyParams=league===0?
       {gravity:0x110000,limit:0x3200000,stiff:19660,friction:32768}:
       league===2?{gravity:0x140000,limit:0x47e0000,stiff:32768,friction:39321}:
@@ -108,15 +109,13 @@ export class MotorcyclePhysics {
   }
   _initConstraintOffsets(){
     // Original ten SimpleMenuElement constraint anchors.
-    const q=this.qI;
     this.anchors=[
-      [q,0x38000,F],[q,0x38000,F],
-      [q,0x39b05,F],[q,0x39b05,F],
-      [q,0x40000,F],[mul(q,6553),0x35aa6,mul(0x40000,45875)],
-      [mul(q,6553),0x35aa6,F],[mul(q,0x11999),0x2d413,F],
-      [mul(q,0x11999),0x2d413,F],[mul(q,0x11999),0x50000,F]
+      [this.xI,0x38000,this.xI],[this.xI,0x38000,this.xI],
+      [this.xI,0x39b05,this.xI],[this.xI,0x39b05,this.xI],
+      [this.xI,0x40000,this.xI],[this.xI,0x35aa6,mul(this.xI,45875)],
+      [this.xI,0x35aa6,this.xI],[this.xI,0x2d413,this.xI],
+      [this.xI,0x2d413,this.xI],[this.xI,0x50000,this.xI]
     ];
-    this.anchors[5][2]=mul(0x40000,45875);
   }
   get nodes(){
     return this.bodies.map(b=>{const n=b.nodes[this.backup];return {x:n.x*4/65535,y:n.y*4/65535,rawX:n.x,rawY:n.y,rotation:n.b/65536,angleFixed:n.b,angularVelocity:n.spin/65536,grounded:!!n.grounded}});
