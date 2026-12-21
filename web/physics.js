@@ -106,34 +106,55 @@ export class MotorcyclePhysics {
     A.ax=I(A.ax-fx);A.ay=I(A.ay-fy);B.ax=I(B.ax+fx);B.ay=I(B.ay+fy);
   }
   _forces(slot){
-    for(const b of this.bodies){const n=b.nodes[slot];n.ax=0;n.ay=I(-div(this.gravity,b.invMass||F));n.fx=0;n.fy=0;}
+    for(const body of this.bodies){
+      const n=body.nodes[slot];n.ax=0;n.ay=I(-div(this.gravity,body.invMass||F));n.fx=0;
+    }
     const pairs=[[0,1,2,F],[0,0,1,F],[2,6,4,0x20000],[1,5,3,0x20000],[0,2,3,F],[0,3,4,F],[3,4,4,F],[5,8,3,F],[5,7,4,F],[5,9,0,F]];
     for(const [a,k,b,scale] of pairs)this._constraint(a,this.anchors[k],b,slot,scale);
     const wheel=this._state(2,slot);
     wheel.fx=mul(wheel.fx,0x10000-this.damping);
-    if(wheel.spin>this.bodyParams.limit)wheel.spin=this.bodyParams.limit;
-    if(wheel.spin< -this.bodyParams.limit)wheel.spin=-this.bodyParams.limit;
-  }
-  _integrate(from,to,dt){
-    for(let i=0;i<6;i++){
-      const b=this.bodies[i],a=b.nodes[from],n=b.nodes[to];
-      n.x=I(a.x+mul(a.ex,dt));n.y=I(a.y+mul(a.dy,dt));
-      n.ex=I(a.ex+mul(a.ax,dt));n.dy=I(a.dy+mul(a.ay,dt));
-      n.b=a.b;n.spin=a.spin;
+    wheel.spin=clamp(wheel.spin,-this.bodyParams.limit,this.bodyParams.limit);
+    let sx=0,sy=0;
+    for(const body of this.bodies){sx=I(sx+body.nodes[slot].ex);sy=I(sy+body.nodes[slot].dy);}
+    const avgX=div(sx,0x60000),avgY=div(sy,0x60000);
+    let max=0;
+    for(const body of this.bodies){
+      const n=body.nodes[slot],vx=I(n.ex-avgX),vy=I(n.dy-avgY),speed=len(vx,vy);
+      if(speed>0x1e0000){n.ex=I(n.ex-div(vx,speed));n.dy=I(n.dy-div(vy,speed));}
+      max=speed;
     }
+    const vertical=(this._state(2,slot).y-this._state(0,slot).y)<0?-1:1;
+    const velocity=(this._state(2,slot).ex-this._state(0,slot).ex)<0?-1:1;
+    this.angularVelocitySign=vertical*velocity>0?max:-max;
   }
-  _copyBlend(src,dst,factor){
-    for(const b of this.bodies){
-      const a=b.nodes[src],n=b.nodes[dst];
-      n.x=mul(a.ex,factor);n.y=mul(a.dy,factor);
-      const mass=mul(factor,b.invMass);
-      n.ex=mul(a.ax,mass);n.dy=mul(a.ay,mass);
+  _integrateVelocity(from,to,dt){
+    for(const body of this.bodies){
+      const a=body.nodes[from],n=body.nodes[to],scaled=mul(dt,body.invMass);
+      n.x=mul(a.ex,dt);n.y=mul(a.dy,dt);
+      n.ex=mul(a.ax,scaled);n.dy=mul(a.ay,scaled);
     }
   }
   _combine(dst,a,b){
-    for(const body of this.bodies){const n=body.nodes[dst],p=body.nodes[a],q=body.nodes[b];
+    for(const body of this.bodies){
+      const n=body.nodes[dst],p=body.nodes[a],q=body.nodes[b];
       n.x=I(p.x+(q.x>>1));n.y=I(p.y+(q.y>>1));
       n.ex=I(p.ex+(q.ex>>1));n.dy=I(p.dy+(q.dy>>1));
+    }
+  }
+  _advance(dt){
+    const va=this.index,wa=this.previous;
+    this._forces(va);
+    this._integrateVelocity(va,2,dt);
+    this._combine(4,va,2);
+    this._forces(4);
+    this._integrateVelocity(4,3,dt>>1);
+    this._combine(4,va,3);
+    this._combine(wa,va,2);
+    this._combine(wa,wa,3);
+    for(let i=1;i<=2;i++){
+      const n=this._state(i,va),out=this._state(i,wa);
+      out.b=I(n.b+mul(dt,n.spin));
+      out.spin=I(n.spin+mul(dt,mul(this.bodies[i].extra,n.fx)));
     }
   }
   _collide(slot,groundAt){
@@ -178,25 +199,16 @@ export class MotorcyclePhysics {
   step(dt,input,groundAt){
     if(this.crashed||this.finished)return;
     this.setInput(input);this.time+=dt;
-    // Physics.java advances in its own fixed 16.16 tick; one browser tick is split adaptively.
-    const tick=1310,slot=this.index,other=this.previous;
+    const tick=1310;
     this.frontWheelBad=false;this.contactBody=-1;
-    const lean=(this.input.right?1:0)-(this.input.left?1:0);
-    this._forces(slot);
-    // Drive/brake inputs are applied to the wheel hubs in fixed-point units.
-    if(this.input.gas){for(const i of [1,2]){const w=this._state(i,slot);w.ax=I(w.ax+0x3800);}}
-    if(this.input.brake){for(const i of [1,2]){const w=this._state(i,slot);w.ax=I(w.ax-0x5000);}}
-    if(lean){const rider=this._state(0,slot);rider.ax=I(rider.ax+lean*0x900);}
-    this._integrate(slot,other,tick);
-    this._combine(slot,slot,other);
-    const collision=this._collide(slot,groundAt);
-    if(collision===0)this._resolve(slot,groundAt);
-    else if(collision===1)this._resolve(slot,groundAt);
-    this.previous=this.index;this.index=other;this.backup=5;
+    this._advance(tick);
+    const collision=this._collide(this.previous,groundAt);
+    if(collision===0||collision===1)this._resolve(this.previous,groundAt);
+    this.index=this.previous;this.previous=this.index===0?1:0;
     this.snapshot();
-    const a=this._state(1,this.backup),b=this._state(2,this.backup);
-    this.speed=(a.x-b.x)*4/65535/dt;
+    const left=this._state(1,this.backup),right=this._state(2,this.backup);
+    this.speed=(left.ex+right.ex)*4/65535;
     if(this.crashed||this.frontWheelBad)this.crashed=true;
     return {x:this.center.x,y:this.center.y,angle:this.angle,speed:this.speed,crashed:this.crashed};
   }
-}
+}}
