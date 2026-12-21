@@ -6,7 +6,7 @@ The browser implementation is under [web/](web/). Start a static server from the
 python3 -m http.server 8080
 ```
 
-Open http://localhost:8080/web/ in a modern browser.
+Open http://localhost:8080/ (redirects to the game) or http://localhost:8080/web/ in a modern browser.
 
 ## Controls
 
