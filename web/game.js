@@ -17,29 +17,31 @@ function fillTracks(){levelEl.replaceChildren();(groups()[+categoryEl.value]||[]
 function selected(){return groups()[+categoryEl.value]?.[+levelEl.value]}
 function setTrack(t){track=t;if(!t)return;const x=I32(t.startX*2),y=I32(t.startY*2);bike=new MotorcyclePhysics(x,y);elapsed=0;running=false;cameraX=x-110;cameraY=y;statusEl.textContent=t.name.toUpperCase();timerEl.textContent="00:00.00";menu.classList.remove("hidden");finish.classList.add("hidden");draw()}
 const I32=n=>n|0;
+const I32=n=>n|0;
+const fpMul=(a,b)=>Number((BigInt(a|0)*BigInt(b|0))>>16n)|0;
+const fpDiv=(a,b)=>b?Number((BigInt(a|0)<<32n)/BigInt(b|0)>>16n)|0:0;
 function groundAt(rawX,rawY,radius,kind){
  const p=track?.points;if(!p||p.length<2)return null;
- const x=rawX/2,y=rawY/2-0x10000;
- const r=([0x1c000,0x10000,0x8000][kind]||0x10000);
- const outer=Math.imul(((r+19660)>>1),((r+19660)>>1))>>16;
- const inner=Math.imul(((r-19660)>>1),((r-19660)>>1))>>16;
+ const x=rawX>>1,y=(rawY>>1)-0x10000;
+ const r=[0x1c000,0x10000,0x8000][kind]||0x10000;
+ const outer=fpMul((r+19660)>>1,(r+19660)>>1);
+ const inner=fpMul((r-19660)>>1,(r-19660)>>1);
  let lo=0,hi=p.length-1;
  while(lo<hi){const m=(lo+hi)>>1;if(p[m][0]<x)lo=m+1;else hi=m}
- const from=Math.max(0,lo-2),to=Math.min(p.length-2,lo+1);
- let nx=0,ny=0,near=0;
- for(let i=from;i<=to;i++){
+ let best=null;
+ for(let i=Math.max(0,lo-2);i<=Math.min(p.length-2,lo+1);i++){
   const a=p[i],b=p[i+1],dx=a[0]-b[0],dy=a[1]-b[1];
-  const d=(Math.imul(dx,dx)>>16)+(Math.imul(dy,dy)>>16);
-  if(!d)continue;
-  let t=(((x-a[0])*(-dx)+(y-a[1])*(-dy))*65536/d)|0;
+  const d=fpMul(dx,dx)+fpMul(dy,dy);if(Math.abs(d)<3)continue;
+  let t=fpDiv(fpMul(x-a[0],-dx)+fpMul(y-a[1],-dy),d);
   t=Math.max(0,Math.min(65536,t));
-  const cx=a[0]+Math.imul(t,-dx)>>16,cy=a[1]+Math.imul(t,-dy)>>16;
-  const ex=x-cx,ey=y-cy,dist=(Math.imul(ex,ex)>>16)+(Math.imul(ey,ey)>>16);
-  const segLen=Math.sqrt(d/65536)||1;
-  const snx=(-dy/65536)/segLen,sny=(dx/65536)/segLen;
-  const dot=snx*(radius||r)+sny*0;
-  if(dist<inner){return {type:0,nx:(snx*65536)|0,ny:(sny*65536)|0};}
-  if(dist<outer){near=1;nx=(snx*65536)|0;ny=(sny*65536)|0;}
+  const cx=a[0]+fpMul(t,-dx),cy=a[1]+fpMul(t,-dy);
+  const ex=x-cx,ey=y-cy,dist=fpMul(ex,ex)+fpMul(ey,ey);
+  const normalLength=Math.max(1,Math.sqrt(dx*dx+dy*dy));
+  const nx=fpDiv(-dy,Math.round(normalLength)),ny=fpDiv(dx,Math.round(normalLength));
+  const approach=fpMul(nx,0)+fpMul(ny,0);
+  const node=window.__unused;
+  const type=dist<inner?0:dist<outer?1:2;
+  if(type!==2)best={type,nx,ny};
  }
- return near?{type:1,nx,ny}:{type:2,nx:0,ny:0};
+ return best||{type:2,nx:0,ny:0};
 }
