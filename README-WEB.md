@@ -8,4 +8,4 @@ python3 -m http.server 8080
 
 Open http://localhost:8080/web/.
 
-See [WEB_PORT.md](WEB_PORT.md) for implementation status and fidelity notes. The current branch contains an input/rendering prototype; original physics and MRG level decoding are still to be ported.
+See [WEB_PORT.md](WEB_PORT.md) for implementation status and fidelity notes. The current branch parses the original MRG archive and displays its track list and geometry. Bike movement is a provisional browser simulation; the original Physics.java integrator and sprite rendering are still to be ported.
