@@ -6,3 +6,9 @@
 .overlay #best-record{margin:0 0 14px;color:#e7d84b}
 
 .overlay .secondary{margin-top:8px;background:transparent;color:#e7d84b;border-color:#666;padding:10px 16px;font-size:10px}
+
+#player-name{width:58px;margin:0 0 8px;padding:6px;background:#252525;color:#eee;border:1px solid #666;text-align:center;font:bold 13px monospace;letter-spacing:2px;text-transform:uppercase}
+#scoreboard{list-style:none;margin:0 0 12px;padding:0;color:#bbb;font:10px monospace;line-height:1.65;min-height:0}
+#scoreboard:empty{display:none}
+#scoreboard li{white-space:pre}
+.overlay #pack-info{margin-top:12px}
