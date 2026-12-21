@@ -28,15 +28,20 @@ function lineTrack(){
 }
 function flag(x,y,name,label){const p=point(x,y),img=sprites[name];if(img?.complete&&img.naturalWidth)ctx.drawImage(img,p.x-3,p.y-26);else{ctx.strokeStyle="#39413e";ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x,p.y-40);ctx.stroke()}ctx.fillStyle="#28312e";ctx.font="10px Arial";ctx.fillText(label,p.x+4,p.y+13)}
 function drawBike(){
- if(!bike)return;const c=bike.center,p=point(c.x,c.y);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(-bike.angle);
- const draw=(name,x,y,w,h)=>{const im=sprites[name];if(im?.complete&&im.naturalWidth)ctx.drawImage(im,x-w/2,y-h/2,w,h)};
- draw("s_wheel1",-24,0,23,23);draw("s_wheel2",24,0,23,23);
- draw("s_fender",-24,-8,27,27);draw("s_engine",0,-14,30,30);
- draw("s_blueleg",-10,-22,18,18);draw("s_bluebody",0,-31,15,15);
- draw("s_bluearm",11,-30,12,12);draw("s_steering",20,-28,7,7);
- draw("s_helmet",0,-44,12,12);ctx.restore()
-}
-function draw(){ctx.fillStyle="#dce4e2";ctx.fillRect(0,0,W,H);ctx.fillStyle="#cbd7d4";for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(i*76+20,110+(i%3)*24,34,0,7);ctx.fill()}if(!track)return;const sx=track.points[track.startIndex],ex=track.points[track.finishIndex];cameraX=Math.max(px(track.points[0][0])-110,Math.min(px(track.points.at(-1)[0])-370,bike?bike.center.x-110:cameraX));cameraY=bike?bike.center.y:cameraY;lineTrack();if(sx)flag(px(sx[0]),px(sx[1]),"s_flag_start0","START");if(ex)flag(px(ex[0]),px(ex[1]),"s_flag_finish0","FINISH");drawBike()}
+ if(!bike)return;
+ const n=bike.nodes,pts=n.map(v=>point(v.x,v.y));
+ ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
+ const seg=(a,b,color,width)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(pts[a].x,pts[a].y);ctx.lineTo(pts[b].x,pts[b].y);ctx.stroke()};
+ seg(1,0,"#30383a",4);seg(0,2,"#30383a",4);seg(1,3,"#30383a",3);seg(2,4,"#30383a",3);
+ seg(3,4,"#24618b",5);seg(5,3,"#24618b",4);seg(5,4,"#24618b",4);seg(5,0,"#4c91c0",4);
+ const drawAt=(name,p,w,h)=>{const im=sprites[name];if(im?.complete&&im.naturalWidth)ctx.drawImage(im,p.x-w/2,p.y-h/2,w,h)};
+ drawAt("s_wheel1",pts[1],24,24);drawAt("s_wheel2",pts[2],24,24);
+ drawAt("s_engine",pts[5],27,27);drawAt("s_bluebody",pts[0],17,22);
+ drawAt("s_helmet",{x:pts[0].x,y:pts[0].y-13},15,15);
+ drawAt("s_fender",pts[1],28,25);
+ drawAt("s_steering",pts[1],12,12);
+ ctx.restore();
+}function draw(){ctx.fillStyle="#dce4e2";ctx.fillRect(0,0,W,H);ctx.fillStyle="#cbd7d4";for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(i*76+20,110+(i%3)*24,34,0,7);ctx.fill()}if(!track)return;const sx=track.points[track.startIndex],ex=track.points[track.finishIndex];cameraX=Math.max(px(track.points[0][0])-110,Math.min(px(track.points.at(-1)[0])-370,bike?bike.center.x-110:cameraX));cameraY=bike?bike.center.y:cameraY;lineTrack();if(sx)flag(px(sx[0]),px(sx[1]),"s_flag_start0","START");if(ex)flag(px(ex[0]),px(ex[1]),"s_flag_finish0","FINISH");drawBike()}
 function reset(){if(!track)return;const x=startPx(track.startX),y=startPx(track.startY);bike=new MotorcyclePhysics(x,y);elapsed=0;acc=0;last=0;running=true;menu.classList.add("hidden");finish.classList.add("hidden");cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 function end(msg){running=false;statusEl.textContent=msg;finish.querySelector("b").textContent=msg;finish.classList.remove("hidden")}
 function step(){elapsed+=DT;bike.step(DT,keys,groundAt);const c=bike.center;if(bike.crashed)end("АВАРИЯ");if(c.x>=startPx(track.finishX))end("ФИНИШ!");timerEl.textContent=new Date(elapsed*1000).toISOString().slice(14,23)}
