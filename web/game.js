@@ -61,6 +61,8 @@ function perspectiveTrack(){
   offset=next;
   if(p[i][0]>right)break;
  }
+ const last=p[p.length-1],base=point(px(last[0]),px(last[1])),far=point((last[0]+offset.x)/8192,(last[1]+offset.y)/8192);
+ ctx.beginPath();ctx.moveTo(base.x,base.y);ctx.lineTo(far.x,far.y);ctx.stroke();
 }
 function drawShadow(){
  if(!track?.points?.length||!bike)return;
