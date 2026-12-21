@@ -72,20 +72,8 @@ public class Loader {
  public void _aIIV(int j,int k,int y){
   if(levels.pointsCount<2)return;
   levels._aIIV((j+0x18000)>>1,(k-0x18000)>>1,y>>1);
-  k>>=1;j>>=1;
-  m_faI=m_faI>=levels.pointsCount-1?levels.pointsCount-1:m_faI;
-  m_eaI=m_eaI>=0?m_eaI:0;
-  if(k>m_kI){
-   while(m_faI<levels.pointsCount-1&&k>levels.points[++m_faI][0]){}
-  }else if(j<m_aI){
-   while(m_eaI>0&&j<levels.points[--m_eaI][0]){}
-  }else{
-   while(m_eaI<levels.pointsCount-1&&j>levels.points[++m_eaI][0]){}
-   if(m_eaI>0)m_eaI--;
-   while(m_faI>0&&k<levels.points[--m_faI][0]){}
-   m_faI=m_faI+1>=levels.pointsCount-1?levels.pointsCount-1:m_faI+1;
-  }
-  m_aI=levels.points[m_eaI][0];m_kI=levels.points[m_faI][0];
+  m_eaI=0;m_faI=levels.pointsCount-1;
+  m_aI=levels.points[0][0];m_kI=levels.points[m_faI][0];
  }
  public int _anvI(SimpleMenuElement n,int kind){
   if(levels.pointsCount<2)return 2;
