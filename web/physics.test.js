@@ -187,3 +187,10 @@ test("collision query scans all nearby segments instead of only four neighbors",
   const result=query(0x200000,0x20000,0x1c000,0,0,-0x10000);
   assert.notEqual(result.type,2);
 });
+
+test("near-contact collision normals are summed exactly like Loader",()=>{
+  const query=createTrackCollisionQuery([[0,0],[0x100000,0],[0x200000,0]]);
+  const result=query(0x200000,0x3c000,0x1c000,0,0,-0x10000);
+  assert.equal(result.type,1);
+  assert.equal(result.ny,133284);
+});
