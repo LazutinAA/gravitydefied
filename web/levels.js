@@ -80,7 +80,12 @@ export function parseMrgTrack(buffer, pointer) {
     // Level.addPoint() ignores duplicate or backwards X coordinates.
     if (packedPoints.length === 0 || packedPoints[packedPoints.length - 1][0] < point[0]) packedPoints.push(point);
   }
-  return { startX, startY, finishX, finishY, points: packedPoints, nextOffset: offset };
+  let startIndex = 0, finishIndex = 0;
+  for (let i = 0; i < packedPoints.length; i++) {
+    if (startIndex === 0 && packedPoints[i][0] > startX) startIndex = i + 1;
+    if (finishIndex === 0 && packedPoints[i][0] > finishX) finishIndex = i;
+  }
+  return { startX, startY, finishX, finishY, points: packedPoints, startIndex, finishIndex, nextOffset: offset };
 }
 
 export async function loadMrg(url = "../assets/levels.mrg") {
