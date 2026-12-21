@@ -70,7 +70,7 @@ export class MotorcyclePhysics {
     const league=[0,1,2,3].includes(this.league)?this.league:1;
     this.massScale=league===0?0x140000:0x140000;
     this.wheelSpring=0x40000;
-    this.damping=6553;
+    this.damping=3360;
     this.bodyParams=league===0?
       {gravity:0x110000,limit:0x3200000,stiff:19660,friction:32768}:
       league===2?{gravity:0x140000,limit:0x47e0000,stiff:32768,friction:39321}:
