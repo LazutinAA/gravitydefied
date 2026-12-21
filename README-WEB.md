@@ -8,4 +8,4 @@ python3 -m http.server 8080
 
 Open http://localhost:8080/web/.
 
-See [WEB_PORT.md](WEB_PORT.md) for implementation status and fidelity notes. The current branch parses the original MRG archive (all 30 included tracks) and displays its track list and geometry. Bike movement is a provisional browser simulation; the original Physics.java integrator and sprite rendering are still to be ported.
+See [WEB_PORT.md](WEB_PORT.md) for implementation status and fidelity notes. The current branch loads all 30 original MRG tracks and uses original game logo/bike/flag assets. Bike movement is still a provisional simulation; the original Physics.java integrator and exact rendering remain to be ported.
