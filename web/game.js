@@ -4,7 +4,7 @@ import { fpMul, fpDiv, fpLength, fpSin, fpCos } from "./fpmath.js";
 import { createProgress, isGroupUnlocked, isLeagueUnlocked, isTrackUnlocked, completeOriginalTrack } from "./progress.js";
 import { insertHighScore, formatCentiseconds, normalizePlayerName, migrateLegacyRecords } from "./records.js";
 const canvas=document.querySelector("#game"),ctx=canvas.getContext("2d",{alpha:false});
-const menu=document.querySelector("#menu"),finish=document.querySelector("#finish");
+const menu=document.querySelector("#menu"),finish=document.querySelector("#finish"),pauseEl=document.querySelector("#pause");
 const statusEl=document.querySelector("#status"),timerEl=document.querySelector("#timer");
 const categoryEl=document.querySelector("#category"),levelEl=document.querySelector("#level"),leagueEl=document.querySelector("#league"),bestEl=document.querySelector("#best-record"),playerNameEl=document.querySelector("#player-name"),scoreboardEl=document.querySelector("#scoreboard"),finishScoreboardEl=document.querySelector("#finish-scoreboard");
 const importBtn=document.querySelector("#import-pack"),originalBtn=document.querySelector("#original-pack"),packFile=document.querySelector("#pack-file"),nextBtn=document.querySelector("#next");
@@ -262,14 +262,16 @@ function drawBike(){
  ctx.restore();
 
 }function draw(){ctx.fillStyle="#dce4e2";ctx.fillRect(0,0,W,H);ctx.fillStyle="#cbd7d4";for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(i*76+20,110+(i%3)*24,34,0,7);ctx.fill()}if(!track)return;const sx=track.points[track.startIndex],ex=track.points[track.finishIndex];const lookAhead=settingsState.lookAhead&&bike?clamp(bike.speed*0.2,-30,80):0;const targetX=Math.max(px(track.points[0][0])-110,Math.min(px(track.points.at(-1)[0])-370,bike?bike.center.x-110+lookAhead:cameraX));cameraX+=(targetX-cameraX)*0.125;const targetY=bike?bike.center.y:cameraY;cameraY+=(targetY-cameraY)*0.125;perspectiveTrack();drawShadow();drawBike();lineTrack();if(sx)flag(px(sx[0]),px(sx[1]),"start","START");if(ex)flag(px(ex[0]),px(ex[1]),"finish","FINISH");const startLine=px(track.points[track.startIndex][0]),finishLine=px(track.points[track.finishIndex][0]);const span=Math.max(1,finishLine-startLine);const progress=clamp((bike.nodes[1].x-startLine)/span,0,1);ctx.fillStyle="#c4c4c4";ctx.fillRect(0,0,W,3);ctx.fillStyle="#29aa27";ctx.fillRect(0,0,W*progress,3)}
-function reset(){if(restartTimer)clearTimeout(restartTimer);restartTimer=0;nextTarget=null;nextBtn.classList.add("hidden");if(!track)return;const x=I32(track.startX*2),y=I32(track.startY*2);bike=new MotorcyclePhysics(x,y,{league:Number(leagueEl.value)});elapsed=0;acc=0;last=0;running=true;menu.classList.add("hidden");finish.classList.add("hidden");cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function pauseGame(){if(!running)return;running=false;cancelAnimationFrame(raf);last=0;Object.keys(keys).forEach(k=>setKey(k,false));pauseEl.classList.remove("hidden")}
+function resumeGame(){if(running||pauseEl.classList.contains("hidden"))return;pauseEl.classList.add("hidden");running=true;last=0;raf=requestAnimationFrame(loop)}
+function reset(){pauseEl.classList.add("hidden");if(restartTimer)clearTimeout(restartTimer);restartTimer=0;nextTarget=null;nextBtn.classList.add("hidden");if(!track)return;const x=I32(track.startX*2),y=I32(track.startY*2);bike=new MotorcyclePhysics(x,y,{league:Number(leagueEl.value)});elapsed=0;acc=0;last=0;running=true;menu.classList.add("hidden");finish.classList.add("hidden");cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 function end(msg){
  running=false;statusEl.textContent=msg;finish.querySelector("b").textContent=msg;
  if(msg==="ФИНИШ!"){
   completeTrack();
   if(saveHighScore()&&bestEl)bestEl.textContent="РЕЗУЛЬТАТ В ТАБЛИЦЕ: "+formatCentiseconds(Math.round(elapsed*100));
  }
- finish.classList.remove("hidden");
+ pauseEl.classList.add("hidden");finish.classList.remove("hidden");
  if(msg==="АВАРИЯ"){if(settingsState.vibrate&&navigator.vibrate)navigator.vibrate(100);nextTarget=null;nextBtn.classList.add("hidden");
   const delay=bike?.crashed?1000:3000;
   restartTimer=setTimeout(()=>{restartTimer=0;if(!running&&!finish.classList.contains("hidden"))reset()},delay);
@@ -279,11 +281,14 @@ function step(){elapsed+=DT;bike.stepAdaptive(DT,keys,trackCollision);const c=bi
 function loop(ts){if(!running)return;if(!last)last=ts;acc+=Math.min(.1,(ts-last)/1000);last=ts;while(acc>=DT&&running){step();acc-=DT}draw();if(running)raf=requestAnimationFrame(loop)}
 function setKey(k,v){keys[k]=v;document.querySelectorAll('[data-key="'+k+'"]').forEach(b=>b.classList.toggle("active",v))}
 const map={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"gas",Space:"gas",ArrowDown:"brake"};
-window.addEventListener("keydown",e=>{if(map[e.code]){e.preventDefault();setKey(map[e.code],true)}if(e.code==="KeyR")reset();if(e.code==="Escape"){if(restartTimer)clearTimeout(restartTimer);restartTimer=0;running=false;menu.classList.remove("hidden");finish.classList.add("hidden")}});
+window.addEventListener("keydown",e=>{if(map[e.code]){e.preventDefault();setKey(map[e.code],true)}if(e.code==="KeyR"&&running)reset();if(e.code==="KeyP"||e.code==="Escape"){if(running)pauseGame();else if(!pauseEl.classList.contains("hidden"))resumeGame()}});
 window.addEventListener("keyup",e=>{if(map[e.code]){e.preventDefault();setKey(map[e.code],false)}});
 window.addEventListener("blur",()=>Object.keys(keys).forEach(k=>setKey(k,false)));
 document.querySelectorAll("[data-key]").forEach(b=>{const k=b.dataset.key;b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setKey(k,true)});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)))});
 document.querySelector("#start").addEventListener("click",reset);
+document.querySelector("#resume").addEventListener("click",resumeGame);
+document.querySelector("#pause-restart").addEventListener("click",reset);
+document.querySelector("#pause-menu").addEventListener("click",()=>{running=false;pauseEl.classList.add("hidden");menu.classList.remove("hidden")});
 importBtn.addEventListener("click",()=>packFile.click());
 originalBtn.addEventListener("click",()=>{if(!originalArchive)return;archive=originalArchive;packId="original";categoryEl.replaceChildren();["Лёгкие","Средние","Сложные"].forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;categoryEl.append(o)});applyProgress();setTrack(selected());document.querySelector("#pack-info").textContent=archive.groups.reduce((n,g)=>n+g.length,0)+" ОРИГИНАЛЬНЫХ ТРАСС ИЗ MRG"});
 packFile.addEventListener("change",async()=>{
