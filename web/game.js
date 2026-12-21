@@ -65,8 +65,9 @@ function perspectiveTrack(){
 function drawShadow(){
  if(!track?.points?.length||!bike)return;
  const p=track.points,n=bike.nodes;
- const left=(Math.min(n[1].rawX,n[2].rawX)-0x1c000)>>1;
- const right=(Math.max(n[1].rawX,n[2].rawX)+0x1c000)>>1;
+ const minX=Math.min(n[1].rawX,n[2].rawX,n[5].rawX),maxX=Math.max(n[1].rawX,n[2].rawX,n[5].rawX);
+ const left=(minX-0x10000)>>1;
+ const right=(maxX+0x10000)>>1;
  const head=n[5].rawY>>1;
  const find=x=>{let lo=0,hi=p.length-1;while(lo<hi){const m=(lo+hi)>>1;if(p[m][0]<x)lo=m+1;else hi=m;}return Math.max(0,Math.min(p.length-2,lo>0?lo-1:0));};
  const k=find(left),i1=find(right);
