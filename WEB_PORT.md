@@ -15,7 +15,7 @@ The browser implementation lives in `web/` and uses the original repository asse
 - Original three-place, per-track/per-league high score tables with three-character player initials, tie ordering, time cap and migration of earlier browser best times; track/league unlock progression and next-track advancement.
 - Import of original-format custom MRG packs and a way to switch back to the original archive.
 - Installable/offline PWA shell with a root-scope service worker caching the original track and sprite assets.
-- 51 Node tests plus a Java reference workflow. The headless harness compiles the original `Physics.java` and compares all six bodies (position, velocity, angle and spin) against JavaScript after 60 ticks in all four leagues, without contact and on flat, sloped and curved collision tracks. The Java workflow also regenerates and diffs the committed reference snapshots; its Loader test double mirrors the original segment-range and collision-classification routine.
+- 58 Node tests plus a Java reference workflow. The headless harness compiles the original `Physics.java` and compares all six bodies (position, velocity, angle and spin) against JavaScript after 60 ticks in all four leagues, without contact, on flat/sloped/curved terrain, and on the first real track extracted from the original MRG archive. The Java workflow also regenerates and diffs the committed reference snapshots; its Loader test double mirrors the original segment-range and collision-classification routine.
 
 ## Remaining work before calling it a faithful full port
 
