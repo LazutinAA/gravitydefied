@@ -20,5 +20,5 @@ jobs:
       - name: Run deterministic no-contact reference states
         run: |
           for league in 0 1 2 3; do
-            java -cp /tmp/gd-reference org.happysanta.gd.Game.ReferenceMain "$league" 20 0x200000 0x310000
+            java -cp /tmp/gd-reference org.happysanta.gd.Game.ReferenceMain "$league" 60 0x200000 0x310000
           done
