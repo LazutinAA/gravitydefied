@@ -17,6 +17,34 @@ const LINKS = [
 ];
 const point = () => ({x:0,y:0,b:0,ex:0,dy:0,spin:0,fx:0,fy:0,ax:0,ay:0});
 const makeBody = () => ({nodes:Array.from({length:6},point),radius:0,mass:0,invMass:0,extra:0});
+export function createTrackCollisionQuery(points){
+  const trackPoints=points||[];
+  return function groundAt(rawX,rawY,radius,kind,vx,vy){
+    if(trackPoints.length<2)return {type:2,nx:0,ny:0};
+    const x=I(rawX)>>1,y=(I(rawY)>>1)-0x10000;
+    const r=RADII[kind]||0x10000;
+    const outer=mul((r+19660)>>1,(r+19660)>>1);
+    const inner=mul((r-19660)>>1,(r-19660)>>1);
+    let lo=0,hi=trackPoints.length-1;
+    while(lo<hi){const m=(lo+hi)>>1;if(trackPoints[m][0]<x)lo=m+1;else hi=m;}
+    let near=0,sumX=0,sumY=0;
+    for(let i=Math.max(0,lo-2);i<=Math.min(trackPoints.length-2,lo+1);i++){
+      const a=trackPoints[i],b=trackPoints[i+1],dx=I(a[0]-b[0]),dy=I(a[1]-b[1]);
+      const d=I(mul(dx,dx)+mul(dy,dy));if(abs(d)<3)continue;
+      let u=div(I(mul(x-a[0],-dx)+mul(y-a[1],-dy)),d);
+      u=clamp(u,0,F);
+      const cx=I(a[0]+mul(u,-dx)),cy=I(a[1]+mul(u,-dy));
+      const ex=I(x-cx),ey=I(y-cy),distance=I(mul(ex,ex)+mul(ey,ey));
+      const normalLength=len(dy,-dx)||1;
+      const nx=div(dy,normalLength),ny=div(-dx,normalLength);
+      const approach=I(mul(nx,vx)+mul(ny,vy));
+      if(distance<inner&&approach<0)return {type:0,nx,ny};
+      if(distance<outer&&approach<0){near++;sumX+=nx;sumY+=ny;}
+    }
+    if(near)return {type:1,nx:I(sumX/near),ny:I(sumY/near)};
+    return {type:2,nx:0,ny:0};
+  };
+}
 export class MotorcyclePhysics {
   constructor(startX,startY,options={}) {
     this.level=options.level||null;
