@@ -84,7 +84,7 @@ export class MotorcyclePhysics {
   get nodes(){
     return this.bodies.map(b=>{const n=b.nodes[this.backup];return {x:n.x*4/65535,y:n.y*4/65535,grounded:!!n.grounded}});
   }
-  get center(){const n=this.bodies[0].nodes[this.backup];return {x:n.x*4/65535,y:n.y*4/65535};}
+  get center(){const a=this.bodies[1].nodes[this.backup],b=this.bodies[2].nodes[this.backup];return {x:(a.x+b.x)*2/65535,y:(a.y+b.y)*2/65535};}
   get angle(){
     const a=this.bodies[1].nodes[this.backup],b=this.bodies[2].nodes[this.backup];
     return Math.atan2((a.y-b.y),(a.x-b.x));
