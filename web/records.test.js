@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_PLAYER_NAME, MAX_TIME_CENTISECONDS, normalizePlayerName, insertHighScore, formatCentiseconds } from "./records.js";
+import { DEFAULT_PLAYER_NAME, MAX_TIME_CENTISECONDS, normalizePlayerName, insertHighScore, formatCentiseconds, migrateLegacyRecords } from "./records.js";
 
 test("original three-character player names are normalized",()=>{
   assert.equal(normalizePlayerName("ab"),DEFAULT_PLAYER_NAME);
@@ -29,4 +29,15 @@ test("times are capped to the original maximum",()=>{
 test("centisecond formatting matches the Android score display",()=>{
   assert.equal(formatCentiseconds(0),"00:00.00");
   assert.equal(formatCentiseconds(12345),"02:03.45");
+});
+
+test("legacy best-time records migrate to per-track and per-league AAA entries",()=>{
+  assert.deepEqual(migrateLegacyRecords({
+    "original:0:2:1": 12.34,
+    "custom:my-pack:1:4:3": 25.67,
+    invalid: "not-a-time"
+  }),{
+    "original:0:2":{"1":[{name:"AAA",time:1234}]},
+    "custom:my-pack:1:4":{"3":[{name:"AAA",time:2567}]}
+  });
 });
