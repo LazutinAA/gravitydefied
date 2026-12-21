@@ -168,3 +168,14 @@ test("six original body elements initialize at Java Physics coordinates and mass
     assert.equal(bike.bodies[i].nodes[5].y,n.y);
   }
 });
+
+test("Loader collision query distinguishes hard, near and clear terrain contacts",()=>{
+  const query=createTrackCollisionQuery([[0,0],[0x100000,0]]);
+  const hard=query(0x100000,0x20000,0x1c000,0,0,-0x10000);
+  const near=query(0x100000,0x3c000,0x1c000,0,0,-0x10000);
+  const clear=query(0x100000,0x60000,0x1c000,0,0,-0x10000);
+  assert.equal(hard.type,0);
+  assert.equal(near.type,1);
+  assert.equal(clear.type,2);
+  assert.ok(hard.ny>0&&near.ny>0);
+});
