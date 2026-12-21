@@ -97,7 +97,6 @@ function drawBike(){
  // Main frame and fork, drawn from the original physics anchor points.
  line(p[3],p[1],"#303030",2);line(p[4],p[2],"#303030",2);
  line(p[0],p[3],"#303030",3);line(p[0],p[4],"#303030",3);
- line(p[3],p[1],"#303030",2);
  const dx=p[3].x-p[4].x,dy=p[3].y-p[4].y,d=fpLen(dx,dy)||1;
  const ux=fpDiv(dx,d),uy=fpDiv(dy,d),nx=-uy,ny=ux;
  // Original engine and front-fender attachment offsets.
