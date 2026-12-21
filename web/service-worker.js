@@ -1,7 +1,7 @@
 const CACHE = "gravity-defied-web-v1";
 const CORE = [
   "./", "./index.html", "./style.css", "./game.js", "./physics.js",
-  "./levels.js", "./fpmath.js", "./manifest.webmanifest",
+  "./levels.js", "./fpmath.js", "./manifest.webmanifest", "./icon.svg",
   "../assets/levels.mrg", "../res/drawable-hdpi/gd.png",
   "../res/drawable-hdpi/s_wheel1.png", "../res/drawable-hdpi/s_wheel2.png",
   "../res/drawable-hdpi/s_bluearm.png", "../res/drawable-hdpi/s_bluebody.png",
