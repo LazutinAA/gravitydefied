@@ -20,7 +20,11 @@ const I32=n=>n|0;
 const I32=n=>n|0;
 const fpMul=(a,b)=>Number((BigInt(a|0)*BigInt(b|0))>>16n)|0;
 const fpDiv=(a,b)=>b?Number((BigInt(a|0)<<32n)/BigInt(b|0)>>16n)|0:0;
-function groundAt(rawX,rawY,radius,kind){
+const I32=n=>n|0;
+const fpMul=(a,b)=>Number((BigInt(a|0)*BigInt(b|0))>>16n)|0;
+const fpDiv=(a,b)=>b?Number((BigInt(a|0)<<32n)/BigInt(b|0)>>16n)|0:0;
+const fpLen=(x,y)=>{const ax=Math.abs(x),ay=Math.abs(y),hi=Math.max(ax,ay),lo=Math.min(ax,ay);return (fpMul(64448,hi)+fpMul(28224,lo))|0};
+function groundAt(rawX,rawY,radius,kind,vx,vy){
  const p=track?.points;if(!p||p.length<2)return null;
  const x=rawX>>1,y=(rawY>>1)-0x10000;
  const r=[0x1c000,0x10000,0x8000][kind]||0x10000;
@@ -28,20 +32,20 @@ function groundAt(rawX,rawY,radius,kind){
  const inner=fpMul((r-19660)>>1,(r-19660)>>1);
  let lo=0,hi=p.length-1;
  while(lo<hi){const m=(lo+hi)>>1;if(p[m][0]<x)lo=m+1;else hi=m}
- let best=null;
+ let near=0,sumX=0,sumY=0;
  for(let i=Math.max(0,lo-2);i<=Math.min(p.length-2,lo+1);i++){
   const a=p[i],b=p[i+1],dx=a[0]-b[0],dy=a[1]-b[1];
   const d=fpMul(dx,dx)+fpMul(dy,dy);if(Math.abs(d)<3)continue;
-  let t=fpDiv(fpMul(x-a[0],-dx)+fpMul(y-a[1],-dy),d);
-  t=Math.max(0,Math.min(65536,t));
-  const cx=a[0]+fpMul(t,-dx),cy=a[1]+fpMul(t,-dy);
+  let u=fpDiv(fpMul(x-a[0],-dx)+fpMul(y-a[1],-dy),d);
+  u=Math.max(0,Math.min(65536,u));
+  const cx=a[0]+fpMul(u,-dx),cy=a[1]+fpMul(u,-dy);
   const ex=x-cx,ey=y-cy,dist=fpMul(ex,ex)+fpMul(ey,ey);
-  const normalLength=Math.max(1,Math.sqrt(dx*dx+dy*dy));
-  const nx=fpDiv(-dy,Math.round(normalLength)),ny=fpDiv(dx,Math.round(normalLength));
-  const approach=fpMul(nx,0)+fpMul(ny,0);
-  const node=window.__unused;
-  const type=dist<inner?0:dist<outer?1:2;
-  if(type!==2)best={type,nx,ny};
+  const normalLength=fpLen(-dy,dx)||1;
+  const nx=fpDiv(-dy,normalLength),ny=fpDiv(dx,normalLength);
+  const approach=fpMul(nx,vx)+fpMul(ny,vy);
+  if(dist<inner&&approach<0)return {type:0,nx,ny};
+  if(dist<outer&&approach<0){near++;sumX+=nx;sumY+=ny;}
  }
- return best||{type:2,nx:0,ny:0};
+ if(near){return {type:1,nx:(sumX/near)|0,ny:(sumY/near)|0};}
+ return {type:2,nx:0,ny:0};
 }
