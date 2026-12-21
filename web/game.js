@@ -32,6 +32,8 @@ function saveSettings(){
  try{localStorage.setItem(settingsKey,JSON.stringify(settingsState))}catch{}
  draw();
 }
+applySettingsUI();
+Object.values(settingInputs).forEach(input=>input?.addEventListener("change",saveSettings));
 function readRecords(){
  try{
   const saved=JSON.parse(localStorage.getItem(recordKey)||"null");
@@ -255,7 +257,7 @@ function drawBike(){
  }
  ctx.restore();
 
-}function draw(){ctx.fillStyle="#dce4e2";ctx.fillRect(0,0,W,H);ctx.fillStyle="#cbd7d4";for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(i*76+20,110+(i%3)*24,34,0,7);ctx.fill()}if(!track)return;const sx=track.points[track.startIndex],ex=track.points[track.finishIndex];const targetX=Math.max(px(track.points[0][0])-110,Math.min(px(track.points.at(-1)[0])-370,bike?bike.center.x-110:cameraX));cameraX+=(targetX-cameraX)*0.125;const targetY=bike?bike.center.y:cameraY;cameraY+=(targetY-cameraY)*0.125;perspectiveTrack();drawShadow();drawBike();lineTrack();if(sx)flag(px(sx[0]),px(sx[1]),"start","START");if(ex)flag(px(ex[0]),px(ex[1]),"finish","FINISH");const startLine=px(track.points[track.startIndex][0]),finishLine=px(track.points[track.finishIndex][0]);const span=Math.max(1,finishLine-startLine);const progress=clamp((bike.nodes[1].x-startLine)/span,0,1);ctx.fillStyle="#c4c4c4";ctx.fillRect(0,0,W,3);ctx.fillStyle="#29aa27";ctx.fillRect(0,0,W*progress,3)}
+}function draw(){ctx.fillStyle="#dce4e2";ctx.fillRect(0,0,W,H);ctx.fillStyle="#cbd7d4";for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(i*76+20,110+(i%3)*24,34,0,7);ctx.fill()}if(!track)return;const sx=track.points[track.startIndex],ex=track.points[track.finishIndex];const lookAhead=settingsState.lookAhead&&bike?clamp(bike.speed*0.2,-30,80):0;const targetX=Math.max(px(track.points[0][0])-110,Math.min(px(track.points.at(-1)[0])-370,bike?bike.center.x-110+lookAhead:cameraX));cameraX+=(targetX-cameraX)*0.125;const targetY=bike?bike.center.y:cameraY;cameraY+=(targetY-cameraY)*0.125;perspectiveTrack();drawShadow();drawBike();lineTrack();if(sx)flag(px(sx[0]),px(sx[1]),"start","START");if(ex)flag(px(ex[0]),px(ex[1]),"finish","FINISH");const startLine=px(track.points[track.startIndex][0]),finishLine=px(track.points[track.finishIndex][0]);const span=Math.max(1,finishLine-startLine);const progress=clamp((bike.nodes[1].x-startLine)/span,0,1);ctx.fillStyle="#c4c4c4";ctx.fillRect(0,0,W,3);ctx.fillStyle="#29aa27";ctx.fillRect(0,0,W*progress,3)}
 function reset(){if(restartTimer)clearTimeout(restartTimer);restartTimer=0;nextTarget=null;nextBtn.classList.add("hidden");if(!track)return;const x=I32(track.startX*2),y=I32(track.startY*2);bike=new MotorcyclePhysics(x,y,{league:Number(leagueEl.value)});elapsed=0;acc=0;last=0;running=true;menu.classList.add("hidden");finish.classList.add("hidden");cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 function end(msg){
  running=false;statusEl.textContent=msg;finish.querySelector("b").textContent=msg;
@@ -264,7 +266,7 @@ function end(msg){
   if(saveHighScore()&&bestEl)bestEl.textContent="РЕЗУЛЬТАТ В ТАБЛИЦЕ: "+formatCentiseconds(Math.round(elapsed*100));
  }
  finish.classList.remove("hidden");
- if(msg==="АВАРИЯ"){nextTarget=null;nextBtn.classList.add("hidden");
+ if(msg==="АВАРИЯ"){if(settingsState.vibrate&&navigator.vibrate)navigator.vibrate(100);nextTarget=null;nextBtn.classList.add("hidden");
   const delay=bike?.crashed?1000:3000;
   restartTimer=setTimeout(()=>{restartTimer=0;if(!running&&!finish.classList.contains("hidden"))reset()},delay);
  }
