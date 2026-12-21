@@ -255,7 +255,6 @@ export class MotorcyclePhysics {
       if(i===0){n.x=I(n.x-offsetX);n.y=I(n.y-offsetY);}
       if(!q||q.type===2)continue;
       this.normalX=q.nx|0;this.normalY=q.ny|0;this.contactBody=i;
-      if(i===5)this.crashed=true;
       if(i===1)this.frontWheelBad=true;
       if(q.type===1){result=1;continue;}
       result=0;break;
