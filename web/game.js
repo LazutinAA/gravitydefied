@@ -258,7 +258,7 @@ packFile.addEventListener("change",async()=>{
  try{
   const buffer=await file.arrayBuffer(),header=parseMrgHeader(buffer);
   archive={byteLength:buffer.byteLength,groups:header.groups.map(group=>group.map(meta=>({...meta,...parseMrgTrack(buffer,meta.pointer)})))};
-  packId=file.name;categoryEl.replaceChildren();
+  packId="custom:"+file.name;categoryEl.replaceChildren();
   archive.groups.forEach((group,i)=>{const o=document.createElement("option");o.value=i;o.textContent=["ГРУППА 1","ГРУППА 2","ГРУППА 3"][i];categoryEl.append(o)});
   categoryEl.value="0";applyProgress();levelEl.value="0";setTrack(selected());
   document.querySelector("#pack-info").textContent=file.name+" · "+archive.groups.reduce((n,g)=>n+g.length,0)+" ТРАСС";
