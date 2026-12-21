@@ -4,7 +4,7 @@ import { fpMul, fpDiv, fpLength, fpSin, fpCos } from "./fpmath.js";
 const canvas=document.querySelector("#game"),ctx=canvas.getContext("2d",{alpha:false});
 const menu=document.querySelector("#menu"),finish=document.querySelector("#finish");
 const statusEl=document.querySelector("#status"),timerEl=document.querySelector("#timer");
-const categoryEl=document.querySelector("#category"),levelEl=document.querySelector("#level"),bestEl=document.querySelector("#best-record");
+const categoryEl=document.querySelector("#category"),levelEl=document.querySelector("#level"),leagueEl=document.querySelector("#league"),bestEl=document.querySelector("#best-record");
 const importBtn=document.querySelector("#import-pack"),originalBtn=document.querySelector("#original-pack"),packFile=document.querySelector("#pack-file");
 const W=480,H=640,DT=1/50,keys={left:false,right:false,gas:false,brake:false};
 let archive,originalArchive=null,track,bike,trackCollision=null,shadowAlpha=0,packId="original",running=false,restartTimer=0,elapsed=0,acc=0,last=0,raf=0,cameraX=0,cameraY=0;
@@ -17,12 +17,12 @@ for(const name of ["s_wheel1","s_wheel2","s_bluearm","s_bluebody","s_blueleg","s
 const recordKey="gravity-defied-records-v1";
 function readRecords(){try{return JSON.parse(localStorage.getItem(recordKey)||"{}")}catch{return {}}}
 function formatTime(seconds){const cs=Math.floor(seconds*100)%100,whole=Math.floor(seconds);return String(Math.floor(whole/60)).padStart(2,"0")+":"+String(whole%60).padStart(2,"0")+"."+String(cs).padStart(2,"0")}
-function currentLevelKey(){return packId+":"+categoryEl.value+":"+levelEl.value}
+function currentLevelKey(){return packId+":"+categoryEl.value+":"+levelEl.value+":"+leagueEl.value}
 function showBest(){const best=readRecords()[currentLevelKey()];if(bestEl)bestEl.textContent="ЛУЧШЕЕ ВРЕМЯ: "+(Number.isFinite(best)?formatTime(best):"—")}
 function groups(){return archive?.groups||[]}
 function fillTracks(){levelEl.replaceChildren();(groups()[+categoryEl.value]||[]).forEach((t,i)=>{const o=document.createElement("option");o.value=i;o.textContent=t.name;levelEl.append(o)})}
 function selected(){return groups()[+categoryEl.value]?.[+levelEl.value]}
-function setTrack(t){if(restartTimer)clearTimeout(restartTimer);restartTimer=0;track=t;if(!t)return;trackCollision=createTrackCollisionQuery(t.points);shadowAlpha=0;const x=I32(t.startX*2),y=I32(t.startY*2);bike=new MotorcyclePhysics(x,y,{league:Number(categoryEl.value)});elapsed=0;running=false;cameraX=bike.center.x-110;cameraY=bike.center.y;statusEl.textContent=t.name.toUpperCase();timerEl.textContent="00:00.00";showBest();menu.classList.remove("hidden");finish.classList.add("hidden");draw()}
+function setTrack(t){if(restartTimer)clearTimeout(restartTimer);restartTimer=0;track=t;if(!t)return;trackCollision=createTrackCollisionQuery(t.points);shadowAlpha=0;const x=I32(t.startX*2),y=I32(t.startY*2);bike=new MotorcyclePhysics(x,y,{league:Number(leagueEl.value)});elapsed=0;running=false;cameraX=bike.center.x-110;cameraY=bike.center.y;statusEl.textContent=t.name.toUpperCase();timerEl.textContent="00:00.00";showBest();menu.classList.remove("hidden");finish.classList.add("hidden");draw()}
 const I32=n=>n|0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fpLen=fpLength;
@@ -220,7 +220,7 @@ packFile.addEventListener("change",async()=>{
  packFile.value="";
 });document.querySelector("#restart").addEventListener("click",reset);
 document.querySelector("#back").addEventListener("click",()=>{if(restartTimer)clearTimeout(restartTimer);restartTimer=0;running=false;menu.classList.remove("hidden");finish.classList.add("hidden")});
-categoryEl.addEventListener("change",()=>{fillTracks();setTrack(selected())});levelEl.addEventListener("change",()=>setTrack(selected()));
+categoryEl.addEventListener("change",()=>{fillTracks();setTrack(selected())});levelEl.addEventListener("change",()=>setTrack(selected()));leagueEl.addEventListener("change",()=>setTrack(selected()));
 (async()=>{try{statusEl.textContent="ЗАГРУЗКА УРОВНЕЙ…";archive=await loadMrg("../assets/levels.mrg");originalArchive=archive;categoryEl.replaceChildren();["Лёгкие","Средние","Сложные"].forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;categoryEl.append(o)});fillTracks();setTrack(selected());document.querySelector("#pack-info").textContent=archive.groups.reduce((n,g)=>n+g.length,0)+" ОРИГИНАЛЬНЫХ ТРАСС ИЗ MRG"}catch(e){statusEl.textContent="ОШИБКА";document.querySelector(".overlay p").textContent=e.message;console.error(e)}})();
 new ResizeObserver(resize).observe(canvas);resize();
 
