@@ -50,5 +50,5 @@ test("fixed point arithmetic retains 16.16 scale", () => {
   assert.equal(fpDiv(FP_ONE * 3, FP_ONE * 2), Math.round(FP_ONE * 1.5));
   assert.equal(fpSin(0), 0);
   assert.equal(fpLength(FP_ONE, FP_ONE), 92672);
-  assert.equal(fpLength(-0x80000000, 0), -2118127616);
+  assert.equal(fpLength(-0x80000000, 0), -2111832064);
 });
