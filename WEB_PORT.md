@@ -7,7 +7,10 @@ This branch starts the browser implementation in `web/`.
 - Responsive Canvas shell and classic-style title/menu.
 - Keyboard and multitouch input plumbing.
 - Fixed 16.16 arithmetic helpers based on the original `FPMath.java` representation.
-- A temporary chassis/terrain preview so the input and rendering loop can be exercised.
+- Original MRG header and track-record parser, including CP1251 names and delta/escape-coded points.
+- Track selection and rendering from the original `assets/levels.mrg` archive.
+- Fixed 16.16 arithmetic helper module and Node tests.
+- Provisional bike simulation and responsive keyboard/touch controls.
 
 ## Fidelity warning
 
