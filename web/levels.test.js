@@ -2,7 +2,7 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { parseMrgHeader, parseMrgTrack } from "./levels.js";
-import { fpMul, fpDiv, fpSin, FP_ONE } from "./fpmath.js";
+import { fpMul, fpDiv, fpSin, fpLength, FP_ONE } from "./fpmath.js";
 
 function makeArchive() {
   const bytes = [];
@@ -49,4 +49,5 @@ test("fixed point arithmetic retains 16.16 scale", () => {
   assert.equal(fpMul(FP_ONE * 2, FP_ONE * 3), FP_ONE * 6);
   assert.equal(fpDiv(FP_ONE * 3, FP_ONE * 2), Math.round(FP_ONE * 1.5));
   assert.equal(fpSin(0), 0);
+  assert.equal(fpLength(FP_ONE, FP_ONE), 92672);
 });
