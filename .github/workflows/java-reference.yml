@@ -16,7 +16,16 @@ jobs:
       - name: Compile original Physics.java with headless stubs
         run: |
           mkdir -p /tmp/gd-reference
-          javac -sourcepath reference/stubs:reference/src:src -d /tmp/gd-reference reference/src/org/happysanta/gd/Game/ReferenceMain.java
+          javac -sourcepath reference/stubs:reference/src -d /tmp/gd-reference \\
+            reference/stubs/org/happysanta/gd/Menu/SimpleMenuElement.java \\
+            reference/stubs/org/happysanta/gd/GDActivity.java \\
+            reference/stubs/org/happysanta/gd/Helpers.java \\
+            reference/stubs/org/happysanta/gd/Levels/Loader.java \\
+            reference/stubs/org/happysanta/gd/Game/GameView.java \\
+            src/org/happysanta/gd/Game/FPMath.java \\
+            src/org/happysanta/gd/Game/k.java \\
+            src/org/happysanta/gd/Game/Physics.java \\
+            reference/src/org/happysanta/gd/Game/ReferenceMain.java
       - name: Run deterministic no-contact reference states
         run: |
           for league in 0 1 2 3; do
