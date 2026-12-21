@@ -140,3 +140,10 @@ test("adaptive collision solver advances the exact 1310 fixed-point tick", () =>
   assert.equal(bike.time, initial + 1/50);
   assert.ok(Number.isFinite(bike.center.x) && Number.isFinite(bike.center.y));
 });
+
+test("collision projection handles zero-length source segments like Loader",()=>{
+  const query=createTrackCollisionQuery([[0,0],[0,0],[0x10000,0]]);
+  const result=query(0x20000,0x20000,0x1c000,0,0,-0x10000);
+  assert.equal(result.type,0);
+  assert.equal(result.ny,0x10000);
+});
