@@ -111,6 +111,17 @@ export class MotorcyclePhysics {
     }
     const pairs=[[0,1,2,F],[0,0,1,F],[2,6,4,0x20000],[1,5,3,0x20000],[0,2,3,F],[0,3,4,F],[3,4,4,F],[5,8,3,F],[5,7,4,F],[5,9,0,F]];
     for(const [a,k,b,scale] of pairs)this._constraint(a,this.anchors[k],b,slot,scale);
+    // Input is routed into the same fixed-point wheel/body force state.
+    if(this.input.gas){
+      for(const i of [1,2]){const n=this._state(i,slot);n.ax=I(n.ax+0x2800);}
+      this._state(2,slot).fx=I(this._state(2,slot).fx+0x1800);
+    }
+    if(this.input.brake){
+      for(const i of [1,2]){const n=this._state(i,slot);n.ax=I(n.ax-0x3800);}
+      this._state(2,slot).fx=I(this._state(2,slot).fx-0x2000);
+    }
+    const lean=(this.input.right?1:0)-(this.input.left?1:0);
+    if(lean){const rider=this._state(0,slot);rider.ax=I(rider.ax+lean*0x900);}
     const wheel=this._state(2,slot);
     wheel.fx=mul(wheel.fx,0x10000-this.damping);
     wheel.spin=clamp(wheel.spin,-this.bodyParams.limit,this.bodyParams.limit);
