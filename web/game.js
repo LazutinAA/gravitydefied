@@ -1,12 +1,13 @@
-import { loadMrg } from "./levels.js";
+import { loadMrg, parseMrgHeader, parseMrgTrack } from "./levels.js";
 import { MotorcyclePhysics, createTrackCollisionQuery } from "./physics.js";
 import { fpMul, fpDiv, fpLength, fpSin, fpCos } from "./fpmath.js";
 const canvas=document.querySelector("#game"),ctx=canvas.getContext("2d",{alpha:false});
 const menu=document.querySelector("#menu"),finish=document.querySelector("#finish");
 const statusEl=document.querySelector("#status"),timerEl=document.querySelector("#timer");
 const categoryEl=document.querySelector("#category"),levelEl=document.querySelector("#level"),bestEl=document.querySelector("#best-record");
+const importBtn=document.querySelector("#import-pack"),packFile=document.querySelector("#pack-file");
 const W=480,H=640,DT=1/50,keys={left:false,right:false,gas:false,brake:false};
-let archive,track,bike,trackCollision=null,shadowAlpha=0,running=false,elapsed=0,acc=0,last=0,raf=0,cameraX=0,cameraY=0;
+let archive,track,bike,trackCollision=null,shadowAlpha=0,packId="original",running=false,elapsed=0,acc=0,last=0,raf=0,cameraX=0,cameraY=0;
 // Physics initializes body coordinates as startX << 1; GameView renders them in 1/16384 units.
 const px=n=>n>>13, startPx=n=>n/8192;
 const sprites={};
@@ -16,7 +17,7 @@ for(const name of ["s_wheel1","s_wheel2","s_bluearm","s_bluebody","s_blueleg","s
 const recordKey="gravity-defied-records-v1";
 function readRecords(){try{return JSON.parse(localStorage.getItem(recordKey)||"{}")}catch{return {}}}
 function formatTime(seconds){const cs=Math.floor(seconds*100)%100,whole=Math.floor(seconds);return String(Math.floor(whole/60)).padStart(2,"0")+":"+String(whole%60).padStart(2,"0")+"."+String(cs).padStart(2,"0")}
-function currentLevelKey(){return categoryEl.value+":"+levelEl.value}
+function currentLevelKey(){return packId+":"+categoryEl.value+":"+levelEl.value}
 function showBest(){const best=readRecords()[currentLevelKey()];if(bestEl)bestEl.textContent="ЛУЧШЕЕ ВРЕМЯ: "+(Number.isFinite(best)?formatTime(best):"—")}
 function groups(){return archive?.groups||[]}
 function fillTracks(){levelEl.replaceChildren();(groups()[+categoryEl.value]||[]).forEach((t,i)=>{const o=document.createElement("option");o.value=i;o.textContent=t.name;levelEl.append(o)})}
@@ -196,10 +197,23 @@ window.addEventListener("keydown",e=>{if(map[e.code]){e.preventDefault();setKey(
 window.addEventListener("keyup",e=>{if(map[e.code]){e.preventDefault();setKey(map[e.code],false)}});
 window.addEventListener("blur",()=>Object.keys(keys).forEach(k=>setKey(k,false)));
 document.querySelectorAll("[data-key]").forEach(b=>{const k=b.dataset.key;b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setKey(k,true)});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)))});
-document.querySelector("#start").addEventListener("click",reset);document.querySelector("#restart").addEventListener("click",reset);
+document.querySelector("#start").addEventListener("click",reset);
+importBtn.addEventListener("click",()=>packFile.click());
+packFile.addEventListener("change",async()=>{
+ const file=packFile.files?.[0];if(!file)return;
+ try{
+  const buffer=await file.arrayBuffer(),header=parseMrgHeader(buffer);
+  archive={byteLength:buffer.byteLength,groups:header.groups.map(group=>group.map(meta=>({...meta,...parseMrgTrack(buffer,meta.pointer)})))};
+  packId=file.name;categoryEl.replaceChildren();
+  archive.groups.forEach((group,i)=>{const o=document.createElement("option");o.value=i;o.textContent=["ГРУППА 1","ГРУППА 2","ГРУППА 3"][i];categoryEl.append(o)});
+  categoryEl.value="0";fillTracks();levelEl.value="0";setTrack(selected());
+  document.querySelector("#pack-info").textContent=file.name+" · "+archive.groups.reduce((n,g)=>n+g.length,0)+" ТРАСС";
+ }catch(error){statusEl.textContent="ОШИБКА MRG";console.error(error)}
+ packFile.value="";
+});document.querySelector("#restart").addEventListener("click",reset);
 document.querySelector("#back").addEventListener("click",()=>{running=false;menu.classList.remove("hidden");finish.classList.add("hidden")});
 categoryEl.addEventListener("change",()=>{fillTracks();setTrack(selected())});levelEl.addEventListener("change",()=>setTrack(selected()));
-(async()=>{try{statusEl.textContent="ЗАГРУЗКА УРОВНЕЙ…";archive=await loadMrg("../assets/levels.mrg");categoryEl.replaceChildren();["Лёгкие","Средние","Сложные"].forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;categoryEl.append(o)});fillTracks();setTrack(selected());document.querySelector(".overlay small").textContent=archive.groups.reduce((n,g)=>n+g.length,0)+" ОРИГИНАЛЬНЫХ ТРАСС ИЗ MRG"}catch(e){statusEl.textContent="ОШИБКА";document.querySelector(".overlay p").textContent=e.message;console.error(e)}})();
+(async()=>{try{statusEl.textContent="ЗАГРУЗКА УРОВНЕЙ…";archive=await loadMrg("../assets/levels.mrg");categoryEl.replaceChildren();["Лёгкие","Средние","Сложные"].forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;categoryEl.append(o)});fillTracks();setTrack(selected());document.querySelector("#pack-info").textContent=archive.groups.reduce((n,g)=>n+g.length,0)+" ОРИГИНАЛЬНЫХ ТРАСС ИЗ MRG"}catch(e){statusEl.textContent="ОШИБКА";document.querySelector(".overlay p").textContent=e.message;console.error(e)}})();
 new ResizeObserver(resize).observe(canvas);resize();
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
