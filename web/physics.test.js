@@ -18,6 +18,6 @@ test("six-node bike remains finite while settling onto flat ground", () => {
 test("throttle produces forward motion", () => {
   const bike = new MotorcyclePhysics(0, 55);
   for (let i = 0; i < 120; i++) bike.step(1 / 60, { gas: true }, flat);
-  assert.ok(bike.center.x > 0);
+  assert.ok(bike.center.x > 0, JSON.stringify({center:bike.center,wheels:bike.nodes.slice(1,3)}));
   assert.ok(Number.isFinite(bike.angle));
 });
