@@ -18,7 +18,7 @@ export class MotorcyclePhysics {
   get center() { const n=this.nodes[0]; return {x:n.x,y:n.y}; }
   get angleNow() {
     const a=this.nodes[1],b=this.nodes[2];
-    return Math.atan2(b.y-a.y,b.x-a.x);
+    return Math.atan2(a.y-b.y,a.x-b.x);
   }
   step(dt,input,groundAt) {
     if(this.crashed||this.finished)return;
@@ -29,7 +29,7 @@ export class MotorcyclePhysics {
       for(let i=0;i<n.length;i++) {
         const p=n[i],vx=(p.x-p.px)*0.992,vy=(p.y-p.py)*0.992;
         p.px=p.x;p.py=p.y;
-        let ax=0,ay=480;
+        let ax=0,ay=-480;
         if(input.gas && (i===1||i===2||i===0)) ax+=i===1?235:105;
         if(input.brake && (i===1||i===2||i===0)) ax-=i===1?300:135;
         if(i===0) ax+=lean*38;
