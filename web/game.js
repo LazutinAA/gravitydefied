@@ -2,7 +2,7 @@ import { loadMrg, parseMrgHeader, parseMrgTrack } from "./levels.js";
 import { MotorcyclePhysics, createTrackCollisionQuery } from "./physics.js";
 import { fpMul, fpDiv, fpLength, fpSin, fpCos } from "./fpmath.js";
 import { createProgress, isGroupUnlocked, isLeagueUnlocked, isTrackUnlocked, completeOriginalTrack } from "./progress.js";
-import { insertHighScore, formatCentiseconds, normalizePlayerName } from "./records.js";
+import { insertHighScore, formatCentiseconds, normalizePlayerName, migrateLegacyRecords } from "./records.js";
 const canvas=document.querySelector("#game"),ctx=canvas.getContext("2d",{alpha:false});
 const menu=document.querySelector("#menu"),finish=document.querySelector("#finish");
 const statusEl=document.querySelector("#status"),timerEl=document.querySelector("#timer");
@@ -25,12 +25,7 @@ function readRecords(){
  try{
   const saved=JSON.parse(localStorage.getItem(recordKey)||"null");
   if(saved&&typeof saved==="object")return saved;
-  const legacy=JSON.parse(localStorage.getItem("gravity-defied-records-v1")||"{}"),migrated={};
-  for(const [oldKey,time] of Object.entries(legacy)){
-   const parts=oldKey.split(":");if(parts.length<4||!Number.isFinite(time))continue;
-   const league=parts.pop(),trackKey=parts.join(":");
-   (migrated[trackKey]??={})[league]=[{name:"AAA",time:Math.max(1,Math.round(time*100))}];
-  }
+  const legacy=JSON.parse(localStorage.getItem("gravity-defied-records-v1")||"{}"),migrated=migrateLegacyRecords(legacy);
   localStorage.setItem(recordKey,JSON.stringify(migrated));return migrated;
  }catch{return {}}
 }
