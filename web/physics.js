@@ -43,7 +43,7 @@ export function createTrackCollisionQuery(points){
       if(distance<inner&&approach<0)return {type:0,nx,ny};
       if(distance<outer&&approach<0){near++;sumX+=nx;sumY+=ny;}
     }
-    if(near)return {type:1,nx:I(sumX/near),ny:I(sumY/near)};
+    if(near)return {type:1,nx:I(sumX),ny:I(sumY)};
     return {type:2,nx:0,ny:0};
   };
 }
