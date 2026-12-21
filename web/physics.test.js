@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MotorcyclePhysics } from "./physics.js";
+import { readFileSync } from "node:fs";
+import { MotorcyclePhysics, createTrackCollisionQuery } from "./physics.js";
+import { parseMrgHeader, parseMrgTrack } from "./levels.js";
 
 const noTrack = () => ({ type: 2, nx: 0, ny: 0 });
 
@@ -55,4 +57,25 @@ test("terrain contacts keep the fixed-point state finite", () => {
       assert.ok(Number.isFinite(n.ex) && Number.isFinite(n.dy));
     }
   }
+});
+
+test("all 30 original tracks accept fixed-point collision simulation", () => {
+  const raw=readFileSync(new URL("../assets/levels.mrg",import.meta.url));
+  const buffer=raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength);
+  const {groups}=parseMrgHeader(buffer);
+  let count=0;
+  for(let g=0;g<groups.length;g++)for(const meta of groups[g]){
+    const track=parseMrgTrack(buffer,meta.pointer);
+    const bike=new MotorcyclePhysics(track.startX*2|0,track.startY*2|0,{league:g});
+    const collision=createTrackCollisionQuery(track.points);
+    for(let frame=0;frame<30&&!bike.crashed;frame++){
+      bike.step(1/60,{},collision);
+      for(const body of bike.bodies){
+        const n=body.nodes[5];
+        assert.ok(Number.isFinite(n.x)&&Number.isFinite(n.y),meta.name);
+      }
+    }
+    count++;
+  }
+  assert.equal(count,30);
 });
