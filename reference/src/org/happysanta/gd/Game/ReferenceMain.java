@@ -1,0 +1,30 @@
+package org.happysanta.gd.Game;
+import org.happysanta.gd.Helpers;
+import org.happysanta.gd.Levels.Loader;
+public final class ReferenceMain {
+ public static void main(String[] args){
+  int league=Integer.parseInt(args[0]);
+  int ticks=Integer.parseInt(args[1]);
+  int sx=(int)Long.decode(args[2]).longValue();
+  int sy=(int)Long.decode(args[3]).longValue();
+  Loader loader=new Loader(sx,sy);
+  Helpers.setLevelLoader(loader);
+  Physics physics=new Physics(loader);
+  physics._byteIV(1);
+  physics.setLeague(league);
+  int result=0;
+  for(int i=0;i<ticks;i++){
+   result=physics._dovI();
+   physics._charvV();
+   physics._voidvV();
+   if(result==3||result==5)break;
+  }
+  System.out.print("{\"league\":"+league+",\"ticks\":"+ticks+",\"result\":"+result+",\"nodes\":[");
+  for(int i=0;i<6;i++){
+   if(i>0)System.out.print(",");
+   var n=physics.m_aaan[i];
+   System.out.print("{\"x\":"+n.x+",\"y\":"+n.y+",\"vx\":"+n.m_eI+",\"vy\":"+n.m_dI+",\"spin\":"+n.m_gotoI+"}");
+  }
+  System.out.println("]}");
+ }
+}
