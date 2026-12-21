@@ -263,7 +263,7 @@ export class MotorcyclePhysics {
   }
   step(dt,input,groundAt){
     if(this.crashed||this.finished)return;
-    this.setInput(input);this.time+=dt;
+    this.setInput(input);this.time+=dt;this._qvV();
     this.frontWheelBad=false;
     const subTick=655;
     for(let sub=0;sub<2;sub++){
