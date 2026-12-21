@@ -15,11 +15,7 @@ for(const name of ["s_wheel1","s_wheel2","s_bluearm","s_bluebody","s_blueleg","s
 function groups(){return archive?.groups||[]}
 function fillTracks(){levelEl.replaceChildren();(groups()[+categoryEl.value]||[]).forEach((t,i)=>{const o=document.createElement("option");o.value=i;o.textContent=t.name;levelEl.append(o)})}
 function selected(){return groups()[+categoryEl.value]?.[+levelEl.value]}
-function setTrack(t){track=t;if(!t)return;const x=I32(t.startX*2),y=I32(t.startY*2);bike=new MotorcyclePhysics(x,y);elapsed=0;running=false;cameraX=x-110;cameraY=y;statusEl.textContent=t.name.toUpperCase();timerEl.textContent="00:00.00";menu.classList.remove("hidden");finish.classList.add("hidden");draw()}
-const I32=n=>n|0;
-const I32=n=>n|0;
-const fpMul=(a,b)=>Number((BigInt(a|0)*BigInt(b|0))>>16n)|0;
-const fpDiv=(a,b)=>b?Number((BigInt(a|0)<<32n)/BigInt(b|0)>>16n)|0:0;
+function setTrack(t){track=t;if(!t)return;const x=I32(t.startX*2),y=I32(t.startY*2);bike=new MotorcyclePhysics(x,y);elapsed=0;running=false;cameraX=bike.center.x-110;cameraY=bike.center.y;statusEl.textContent=t.name.toUpperCase();timerEl.textContent="00:00.00";menu.classList.remove("hidden");finish.classList.add("hidden");draw()}
 const I32=n=>n|0;
 const fpMul=(a,b)=>Number((BigInt(a|0)*BigInt(b|0))>>16n)|0;
 const fpDiv=(a,b)=>b?Number((BigInt(a|0)<<32n)/BigInt(b|0)>>16n)|0:0;
@@ -46,6 +42,6 @@ function groundAt(rawX,rawY,radius,kind,vx,vy){
   if(dist<inner&&approach<0)return {type:0,nx,ny};
   if(dist<outer&&approach<0){near++;sumX+=nx;sumY+=ny;}
  }
- if(near){return {type:1,nx:(sumX/near)|0,ny:(sumY/near)|0};}
+ if(near)return {type:1,nx:(sumX/near)|0,ny:(sumY/near)|0};
  return {type:2,nx:0,ny:0};
 }
