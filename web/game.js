@@ -289,7 +289,7 @@ function drawBike(){
  ctx.restore();
 
 }function draw(){ctx.fillStyle="#dce4e2";ctx.fillRect(0,0,W,H);ctx.fillStyle="#cbd7d4";for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(i*76+20,110+(i%3)*24,34,0,7);ctx.fill()}if(!track)return;const sx=track.points[track.startIndex],ex=track.points[track.finishIndex];const lookAhead=settingsState.lookAhead&&bike?clamp(bike.speed*0.2,-30,80):0;const targetX=Math.max(px(track.points[0][0])-110,Math.min(px(track.points.at(-1)[0])-370,bike?bike.center.x-110+lookAhead:cameraX));cameraX+=(targetX-cameraX)*0.125;const targetY=bike?bike.center.y:cameraY;cameraY+=(targetY-cameraY)*0.125;perspectiveTrack();drawShadow();drawBike();lineTrack();if(sx)flag(px(sx[0]),px(sx[1]),"start","START");if(ex)flag(px(ex[0]),px(ex[1]),"finish","FINISH");const startLine=px(track.points[track.startIndex][0]),finishLine=px(track.points[track.finishIndex][0]);const span=Math.max(1,finishLine-startLine);const progress=clamp((bike.nodes[1].x-startLine)/span,0,1);ctx.fillStyle="#c4c4c4";ctx.fillRect(0,0,W,3);ctx.fillStyle="#29aa27";ctx.fillRect(0,0,W*progress,3)}
-function pauseGame(){if(!running)return;running=false;cancelAnimationFrame(raf);last=0;Object.keys(keys).forEach(k=>setKey(k,false));pauseEl.classList.remove("hidden")}
+function pauseGame(){if(!running)return;running=false;cancelAnimationFrame(raf);last=0;Object.keys(keys).forEach(k=>setKey(k,false));pauseEl.classList.remove("hidden");document.querySelector("#resume")?.focus()}
 function resumeGame(){if(running||pauseEl.classList.contains("hidden"))return;pauseEl.classList.add("hidden");running=true;last=0;raf=requestAnimationFrame(loop)}
 function reset(){pauseEl.classList.add("hidden");if(restartTimer)clearTimeout(restartTimer);restartTimer=0;nextTarget=null;nextBtn.classList.add("hidden");if(!track)return;const x=I32(track.startX*2),y=I32(track.startY*2);bike=new MotorcyclePhysics(x,y,{league:Number(leagueEl.value)});startGateX=track.points[track.startIndex][0]*2;started=bike.nodes[1].rawX>=startGateX;elapsed=0;acc=0;last=0;running=true;menu.classList.add("hidden");finish.classList.add("hidden");cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 function end(msg){
@@ -310,12 +310,17 @@ function setKey(k,v){keys[k]=v;document.querySelectorAll('[data-key="'+k+'"]').f
 const map={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"gas",ArrowDown:"brake",KeyW:"gas",KeyS:"brake",KeyA:"left",KeyD:"right",Space:"gas",w:"gas",s:"brake",a:"left",d:"right"," ":"gas"};
 function isTypingTarget(target){return target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))}
 window.addEventListener("keydown",e=>{
+ const key=e.code||e.key;
+ // Pause/resume must remain available even when a text field still has focus.
+ if(key==="KeyP"||key==="p"||key==="P"||key==="Escape"){
+  e.preventDefault();
+  if(!e.repeat){if(running)pauseGame();else if(!pauseEl.classList.contains("hidden"))resumeGame()}
+  return;
+ }
  if(isTypingTarget(e.target))return;
  const action=map[e.code]??map[e.key]??map[e.key?.toLowerCase()];
  if(action){e.preventDefault();setKey(action,true)}
- const key=e.code||e.key;
  if((key==="KeyR"||key==="r"||key==="R")&&running){e.preventDefault();reset()}
- if(key==="KeyP"||key==="p"||key==="P"||key==="Escape"){e.preventDefault();if(running)pauseGame();else if(!pauseEl.classList.contains("hidden"))resumeGame()}
 },true);
 window.addEventListener("keyup",e=>{
  const action=map[e.code]??map[e.key]??map[e.key?.toLowerCase()];
