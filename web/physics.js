@@ -108,7 +108,8 @@ export class MotorcyclePhysics {
       [q,0x40000,this.xI],[mul(q,6553),0x35aa6,mul(this.xI,45875)],
       [mul(q,6553),0x35aa6,this.xI],[mul(q,0x11999),0x2d413,this.xI],
       [mul(q,0x11999),0x2d413,this.xI],[mul(q,0x11999),0x50000,this.xI]
-    ];  }
+    ];
+  }
   get nodes(){
     return this.bodies.map(b=>{const n=b.nodes[this.backup];return {x:n.x*4/65535,y:n.y*4/65535,rawX:n.x,rawY:n.y,rotation:n.b/65536,angleFixed:n.b,angularVelocity:n.spin/65536,grounded:!!n.grounded}});
   }
