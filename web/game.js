@@ -307,10 +307,20 @@ function end(msg){
 function step(){const wasStarted=started;bike.stepAdaptive(DT,keys,trackCollision);const frontX=bike.nodes[1].rawX;if(!started&&frontX>=startGateX)started=true;if(wasStarted)elapsed+=DT;if(bike.crashed||bike.broken)end("АВАРИЯ");else if(started&&frontX>=track.points[track.finishIndex][0]*2)end("ФИНИШ!");timerEl.textContent=formatCentiseconds(Math.floor(elapsed*100))}
 function loop(ts){if(!running)return;if(!last)last=ts;acc+=Math.min(.1,(ts-last)/1000);last=ts;while(acc>=DT&&running){step();acc-=DT}draw();if(running)raf=requestAnimationFrame(loop)}
 function setKey(k,v){keys[k]=v;document.querySelectorAll('[data-key="'+k+'"]').forEach(b=>b.classList.toggle("active",v))}
-const map={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"gas",KeyW:"gas",Space:"gas",ArrowDown:"brake",KeyS:"brake"};
-window.addEventListener("keydown",e=>{if(map[e.code]){e.preventDefault();setKey(map[e.code],true)}if(e.code==="KeyR"&&running)reset();if(e.code==="KeyP"||e.code==="Escape"){if(running)pauseGame();else if(!pauseEl.classList.contains("hidden"))resumeGame()}});
-window.addEventListener("keyup",e=>{if(map[e.code]){e.preventDefault();setKey(map[e.code],false)}});
-window.addEventListener("blur",()=>Object.keys(keys).forEach(k=>setKey(k,false)));
+const map={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"gas",ArrowDown:"brake",KeyW:"gas",KeyS:"brake",KeyA:"left",KeyD:"right",Space:"gas",w:"gas",s:"brake",a:"left",d:"right"," ":"gas"};
+function isTypingTarget(target){return target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))}
+window.addEventListener("keydown",e=>{
+ if(isTypingTarget(e.target))return;
+ const action=map[e.code]??map[e.key]??map[e.key?.toLowerCase()];
+ if(action){e.preventDefault();setKey(action,true)}
+ const key=e.code||e.key;
+ if((key==="KeyR"||key==="r"||key==="R")&&running){e.preventDefault();reset()}
+ if(key==="KeyP"||key==="p"||key==="P"||key==="Escape"){e.preventDefault();if(running)pauseGame();else if(!pauseEl.classList.contains("hidden"))resumeGame()}
+},true);
+window.addEventListener("keyup",e=>{
+ const action=map[e.code]??map[e.key]??map[e.key?.toLowerCase()];
+ if(action){e.preventDefault();setKey(action,false)}
+},true);
 document.querySelectorAll("[data-key]").forEach(b=>{const k=b.dataset.key;b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setKey(k,true)});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)))});
 document.querySelector("#start").addEventListener("click",reset);
 document.querySelector("#resume").addEventListener("click",resumeGame);
