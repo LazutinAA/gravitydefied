@@ -30,8 +30,9 @@ export function createTrackCollisionQuery(points){
     let near=0,sumX=0,sumY=0;
     for(let i=Math.max(0,lo-2);i<=Math.min(trackPoints.length-2,lo+1);i++){
       const a=trackPoints[i],b=trackPoints[i+1],dx=I(a[0]-b[0]),dy=I(a[1]-b[1]);
-      const d=I(mul(dx,dx)+mul(dy,dy));if(abs(d)<3)continue;
-      let u=div(I(mul(x-a[0],-dx)+mul(y-a[1],-dy)),d);
+      const d=I(mul(dx,dx)+mul(dy,dy)),projection=I(mul(x-a[0],-dx)+mul(y-a[1],-dy));
+      const absD=d>=0?d:I(-d);
+      let u=absD>=3?div(projection,d):I((projection<=0?-1:1)*(d<=0?-1:1)*0x7fffffff);
       u=clamp(u,0,F);
       const cx=I(a[0]+mul(u,-dx)),cy=I(a[1]+mul(u,-dy));
       const ex=I(x-cx),ey=I(y-cy),distance=I(mul(ex,ex)+mul(ey,ey));
