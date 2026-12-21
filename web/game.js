@@ -1,5 +1,6 @@
 import { loadMrg } from "./levels.js";
 import { MotorcyclePhysics } from "./physics.js";
+import { fpMul, fpDiv, fpLength, fpSin, fpCos } from "./fpmath.js";
 const canvas=document.querySelector("#game"),ctx=canvas.getContext("2d",{alpha:false});
 const menu=document.querySelector("#menu"),finish=document.querySelector("#finish");
 const statusEl=document.querySelector("#status"),timerEl=document.querySelector("#timer");
@@ -22,9 +23,7 @@ function fillTracks(){levelEl.replaceChildren();(groups()[+categoryEl.value]||[]
 function selected(){return groups()[+categoryEl.value]?.[+levelEl.value]}
 function setTrack(t){track=t;if(!t)return;const x=I32(t.startX*2),y=I32(t.startY*2);bike=new MotorcyclePhysics(x,y);elapsed=0;running=false;cameraX=bike.center.x-110;cameraY=bike.center.y;statusEl.textContent=t.name.toUpperCase();timerEl.textContent="00:00.00";showBest();menu.classList.remove("hidden");finish.classList.add("hidden");draw()}
 const I32=n=>n|0;
-const fpMul=(a,b)=>Number((BigInt(a|0)*BigInt(b|0))>>16n)|0;
-const fpDiv=(a,b)=>b?Number((BigInt(a|0)<<32n)/BigInt(b|0)>>16n)|0:0;
-const fpLen=(x,y)=>{const ax=Math.abs(x),ay=Math.abs(y),hi=Math.max(ax,ay),lo=Math.min(ax,ay);return (fpMul(64448,hi)+fpMul(28224,lo))|0};
+const fpLen=fpLength;
 function groundAt(rawX,rawY,radius,kind,vx,vy){
  const p=track?.points;if(!p||p.length<2)return {type:2,nx:0,ny:0};
  const x=rawX>>1,y=(rawY>>1)-0x10000;
@@ -62,28 +61,92 @@ function lineTrack(){
 function flag(x,y,name,label){const p=point(x,y),img=sprites[name];if(img?.complete&&img.naturalWidth)ctx.drawImage(img,p.x-3,p.y-26);else{ctx.strokeStyle="#39413e";ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x,p.y-40);ctx.stroke()}ctx.fillStyle="#28312e";ctx.font="10px Arial";ctx.fillText(label,p.x+4,p.y+13)}
 function drawBike(){
  if(!bike)return;
- const n=bike.nodes,pts=n.map(v=>point(v.x,v.y));
- const midpoint=(a,b)=>({x:(pts[a].x+pts[b].x)/2,y:(pts[a].y+pts[b].y)/2});
- const angle=(a,b)=>Math.atan2(pts[b].y-pts[a].y,pts[b].x-pts[a].x);
- const sprite=(name,p,w,h,rotation=0)=>{
-  const im=sprites[name];if(!im?.complete||!im.naturalWidth)return;
-  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(rotation);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();
+ const n=bike.nodes,p=n.map(v=>({x:v.rawX|0,y:v.rawY|0}));
+ const world=(x,y)=>point(x*4/65535,y*4/65535);
+ const line=(a,b,color="#303030",width=2)=>{
+  const A=world(a.x,a.y),B=world(b.x,b.y);
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();
  };
- const seg=(a,b,color,width)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(pts[a].x,pts[a].y);ctx.lineTo(pts[b].x,pts[b].y);ctx.stroke()};
+ const sprite=(name,x,y,angle=0)=>{
+  const im=sprites[name];if(!im?.complete||!im.naturalWidth)return;
+  const w=im.naturalWidth/1.5,h=im.naturalHeight/1.5,q=world(x,y);
+  ctx.save();ctx.translate(q.x,q.y);ctx.rotate(angle);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();
+ };
+ const dot=(x,y,r,color)=>{
+  const q=world(x,y);ctx.fillStyle=color;ctx.beginPath();ctx.arc(q.x,q.y,r,0,Math.PI*2);ctx.fill();
+ };
+ const rotate=(x,y,angle)=>{
+  const c=fpCos(angle),sn=fpSin(angle);
+  return {x:fpMul(c,x)-fpMul(sn,y),y:fpMul(sn,x)+fpMul(c,y)};
+ };
+ const wheel=(index,name)=>{
+  const radius=0x1c000,j1=fpMul(radius,58982);
+  sprite(name,p[index].x,p[index].y,0);
+  let v=rotate(j1,0,n[index].angleFixed||0);
+  const step=0x141b2;
+  for(let i=0;i<5;i++){
+   line(p[index],{x:p[index].x+v.x,y:p[index].y+v.y},"#111",1);
+   v=rotate(v.x,v.y,step);
+  }
+ };
  ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
- seg(1,0,"#30383a",4);seg(0,2,"#30383a",4);
- seg(1,3,"#30383a",3);seg(2,4,"#30383a",3);
- seg(3,4,"#24618b",5);seg(5,3,"#24618b",4);seg(5,4,"#24618b",4);seg(5,0,"#4c91c0",4);
- sprite("s_wheel1",pts[1],27,27,-(n[1].rotation||0));
- sprite("s_wheel2",pts[2],27,27,-(n[2].rotation||0));
- sprite("s_bluebody",pts[0],19,27,angle(4,3));
- sprite("s_bluearm",midpoint(0,1),22,9,angle(0,1));
- sprite("s_blueleg",midpoint(5,4),24,9,angle(5,4));
- sprite("s_engine",midpoint(0,3),29,29,angle(0,3));
- sprite("s_fender",midpoint(0,4),32,19,angle(0,4));
- sprite("s_steering",pts[1],15,15,angle(1,0));
- sprite("s_helmet",pts[5],17,17,angle(5,0));
+ // Original wheel hubs and the five rotating spokes.
+ wheel(1,"s_wheel1");wheel(2,"s_wheel2");
+ // Main frame and fork, drawn from the original physics anchor points.
+ line(p[3],p[1],"#303030",2);line(p[4],p[2],"#303030",2);
+ line(p[0],p[3],"#303030",3);line(p[0],p[4],"#303030",3);
+ line(p[3],p[4],"#303030",3);
+ const dx=p[3].x-p[4].x,dy=p[3].y-p[4].y,d=fpLen(dx,dy)||1;
+ const ux=fpDiv(dx,d),uy=fpDiv(dy,d),nx=-uy,ny=ux;
+ // Original engine and front-fender attachment offsets.
+ const a0=p[0],a3=p[3],a4=p[4];
+ const eX=(a0.x>>1)+(a3.x>>1)+nx-fpMul(ux,32768);
+ const eY=(a0.y>>1)+(a3.y>>1)+ux-fpMul(uy,32768);
+ const fX=(a0.x>>1)+(a4.x>>1)+nx-fpMul(ux,0x1cccc);
+ const fY=(a0.y>>1)+(a4.y>>1)+ux-fpMul(uy,0x20000);
+ const engineAngle=Math.atan2(a0.y-a3.y,a0.x-a3.x)-Math.PI;
+ const fenderAngle=Math.atan2(a0.y-a4.y,a0.x-a4.x)-Math.PI+Math.PI/12;
+ sprite("s_engine",eX*2,eY*2,engineAngle);
+ sprite("s_fender",fX*2,fY*2,fenderAngle);
+ // Rider silhouette: the original three-pose fixed-point skeleton interpolated by lean.
+ const D=[[0x2e666,0xfffe999a],[0x3e666,0xfffc6667],[0x51999,0xfffe4000],[0x60000,-42598],[0x49999,6553],[0x10000,0xfffecccd],[13107,0xfffecccd],[0x46666,0x14ccc]];
+ const C=[[0x2cccc,-39321],[0x40000,0xfffe0000],[0x60000,0xffff0000],[0x70000,-39321],[0x48000,6553],[16384,0xfffdcccd],[13107,0xfffecccd],[0x46666,0x14ccc]];
+ const M=[[0x26666,13107],[0x48000,-13107],[0x59999,0x19999],[0x63333,0x2b333],[0x54ccc,0x11999],[39321,0xfffe8000],[13107,-52428],[0x46666,0x14ccc]];
+ const tilt=clamp(bike.tilt|0,0,65536);
+ let first,second,blend=0,pose=0;
+ if(tilt<32768){first=D;second=C;blend=fpMul(tilt,0x20000);pose=0;}
+ else if(tilt>32768){first=C;second=M;blend=fpMul(tilt-32768,0x20000);pose=1;}
+ else {first=second=C;pose=0;}
+ const pts=[];
+ for(let i=0;i<8;i++){
+  const ox=first===second?first[i][0]:fpMul(first[i][0],65536-blend)+fpMul(second[i][0],blend);
+  const oy=first===second?first[i][1]:fpMul(first[i][1],65536-blend)+fpMul(second[i][1],blend);
+  pts.push({x:I32(a0.x+fpMul(nx,ox)+fpMul(ux,oy)),y:I32(a0.y+fpMul(ny,ox)+fpMul(uy,oy))});
+ }
+ line(pts[5],pts[0],"#151515",2);line(pts[0],pts[1],"#151515",2);
+ line(pts[1],pts[2],"#003d78",2);line(pts[2],pts[4],"#003d78",2);
+ line(pts[4],pts[7],"#003d78",2);dot(pts[3].x,pts[3].y,3,"#9c0000");
+ sprite("s_steering",pts[7].x,pts[7].y,0);sprite("s_steering",pts[6].x,pts[6].y,0);
+ // Original chassis brace and secondary frame triangulation.
+ const v=(x,y)=>({x:I32(x),y:I32(y)});
+ const q=p[2],front=p[1],rear=p[4],upper=p[3];
+ const k2=v(q.x+fpMul(ux,32768),q.y+fpMul(uy,32768));
+ const i3=v(q.x-fpMul(ux,32768),q.y-fpMul(uy,32768));
+ const k3=v(a0.x+fpMul(nx,32768),a0.y+fpMul(ny,32768));
+ const i4=v(k3.x-fpMul(nx,0x20000),k3.y-fpMul(ny,0x20000));
+ const k4=v(i4.x+fpMul(ux,65536),i4.y+fpMul(uy,65536));
+ const i5=v(i4.x+fpMul(nx,49152)+fpMul(ux,49152),i4.y+fpMul(ny,49152)+fpMul(uy,49152));
+ const k5=v(i4.x+fpMul(ux,32768),i4.y+fpMul(uy,32768));
+ const k6=v(rear.x-fpMul(nx,49152),rear.y-fpMul(ny,49152));
+ const i7=v(k6.x-fpMul(nx,0x20000)+fpMul(ux,16384),k6.y-fpMul(ny,0x20000)+fpMul(uy,16384));
+ const k8=v(upper.x+fpMul(ux,32768),upper.y+fpMul(uy,32768));
+ const i9=v(upper.x+fpMul(ux,0x1c000)-fpMul(nx,32768),upper.y+fpMul(uy,0x1c000)-fpMul(ny,32768));
+ line(k2,k4,"#444",1);line(i3,i4,"#444",1);line(k3,i4,"#444",2);
+ line(k3,upper,"#444",2);line(i5,k8,"#444",1);line(k8,i9,"#444",1);
+ line(upper,front,"#444",1);line(i9,front,"#444",1);line(k4,i7,"#444",1);
+ line(i5,k6,"#444",1);line(k6,i7,"#444",1);line(i7,k7(),"#444",1);
  ctx.restore();
+ function k7(){return v(k6.x-fpMul(nx,0x20000)+fpMul(ux,16384),k6.y-fpMul(ny,0x20000)+fpMul(uy,16384))}
 }function draw(){ctx.fillStyle="#dce4e2";ctx.fillRect(0,0,W,H);ctx.fillStyle="#cbd7d4";for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(i*76+20,110+(i%3)*24,34,0,7);ctx.fill()}if(!track)return;const sx=track.points[track.startIndex],ex=track.points[track.finishIndex];cameraX=Math.max(px(track.points[0][0])-110,Math.min(px(track.points.at(-1)[0])-370,bike?bike.center.x-110:cameraX));cameraY=bike?bike.center.y:cameraY;lineTrack();if(sx)flag(px(sx[0]),px(sx[1]),"s_flag_start0","START");if(ex)flag(px(ex[0]),px(ex[1]),"s_flag_finish0","FINISH");drawBike()}
 function reset(){if(!track)return;const x=I32(track.startX*2),y=I32(track.startY*2);bike=new MotorcyclePhysics(x,y);elapsed=0;acc=0;last=0;running=true;menu.classList.add("hidden");finish.classList.add("hidden");cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 function end(msg){
