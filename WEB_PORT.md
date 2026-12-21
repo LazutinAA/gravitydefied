@@ -9,7 +9,7 @@ The browser implementation lives in `web/` and uses the original repository asse
 - Original point packing/filtering and start/finish marker selection.
 - Fixed-point 16.16 helpers with Java-style signed 32-bit conversion and the original `Physics._doIII()` length approximation.
 - Motorcycle state storage follows the original `Physics.m_Hak[6]` / `k.m_ifan[6]` layout: six body elements, each with six state slots.
-- Fixed-point body initialization, per-league mass/anchor/braking parameters, structural constraint anchors, two-buffer integration, throttle/brake/lean controls, rear-wheel torque, terrain closest-point classification, a first collision impulse-response port and original wheelbase break thresholds.
+- Fixed-point body initialization, per-league motor/steering/braking parameters and original suspension spring/damping constants, structural constraint anchors, two-buffer integration, throttle/brake/lean controls, rear-wheel torque, terrain closest-point classification, a first collision impulse-response port and original wheelbase break thresholds.
 - Fixed 20 ms (50 Hz) simulation tick, split into two smaller fixed-point integration substeps with repeated near-contact resolution.
 - Original rider/frame anchor geometry, articulated pose interpolation, rotating wheel spokes, animated start/finish flags, perspective track projection, dynamic track shadow, smoothed camera and progress bar.
 - Local best times and original-style track/league unlock progression; the next-track action advances through unlocked tracks.
