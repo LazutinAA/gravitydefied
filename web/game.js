@@ -177,7 +177,7 @@ function drawBike(){
  };
  const wheel=(index,name)=>{
   const radius=0x1c000,j1=fpMul(radius,58982);
-  sprite(name,p[index].x,p[index].y,0);
+  if(settingsState.bikeSprite)sprite(name,p[index].x,p[index].y,0);
   let wheelAngle=n[index].angleFixed||0;if(index===2)wheelAngle=Math.round(wheelAngle/1.75);
   let v=rotate(j1,0,wheelAngle);
   const step=0x141b2;
@@ -233,7 +233,7 @@ function drawBike(){
   line(pts[1],pts[2],"#003d78",2);line(pts[2],pts[4],"#003d78",2);
   line(pts[4],pts[7],"#003d78",2);dot(pts[3].x,pts[3].y,3,"#9c0000");
  }
- sprite("s_steering",pts[7].x,pts[7].y,0);sprite("s_steering",pts[6].x,pts[6].y,0);
+ if(settingsState.driverSprite){sprite("s_steering",pts[7].x,pts[7].y,0);sprite("s_steering",pts[6].x,pts[6].y,0)}else{line(pts[7],pts[6],"#303030",2)}
  // Original chassis brace and secondary frame triangulation.
  const v=(x,y)=>({x:I32(x),y:I32(y)});
  const q=p[2],front=p[1],rear=p[4],upper=p[3];
