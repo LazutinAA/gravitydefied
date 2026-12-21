@@ -2,7 +2,7 @@ package org.happysanta.gd.Game;
 import org.happysanta.gd.Helpers;
 import org.happysanta.gd.Levels.Loader;
 public final class ReferenceMain {
- public static void main(String[] args){
+ public static void main(String[] args) throws Exception{
   int league=Integer.parseInt(args[0]);
   int ticks=Integer.parseInt(args[1]);
   int sx=(int)Long.decode(args[2]).longValue();
@@ -22,7 +22,7 @@ public final class ReferenceMain {
   System.out.print("{\"league\":"+league+",\"ticks\":"+ticks+",\"result\":"+result+",\"nodes\":[");
   for(int i=0;i<6;i++){
    if(i>0)System.out.print(",");
-   var n=physics.m_Hak[i].m_ifan[5];
+   var n=physics.m_Hak[i].m_ifan[slot];
    System.out.print("{\"x\":"+n.x+",\"y\":"+n.y+",\"vx\":"+n.m_eI+",\"vy\":"+n.m_dI+",\"spin\":"+n.m_gotoI+"}");
   }
   System.out.println("]}");
