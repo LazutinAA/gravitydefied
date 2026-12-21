@@ -40,11 +40,11 @@ Object.values(settingInputs).forEach(input=>input?.addEventListener("change",sav
 playerNameEl?.addEventListener("change",()=>{playerNameEl.value=normalizePlayerName(playerNameEl.value);try{localStorage.setItem(playerNameKey,playerNameEl.value)}catch{}});
 clearRecordsBtn?.addEventListener("click",()=>{
  if(!window.confirm("Очистить все таблицы рекордов?"))return;
- localStorage.removeItem(recordKey);localStorage.removeItem("gravity-defied-records-v1");showBest();
+ try{localStorage.removeItem(recordKey);localStorage.removeItem("gravity-defied-records-v1")}catch{}showBest();
 });
 resetProgressBtn?.addEventListener("click",()=>{
  if(!window.confirm("Сбросить открытые трассы, лиги и все рекорды?"))return;
- localStorage.removeItem(progressKey);localStorage.removeItem(recordKey);localStorage.removeItem("gravity-defied-records-v1");
+ try{localStorage.removeItem(progressKey);localStorage.removeItem(recordKey);localStorage.removeItem("gravity-defied-records-v1")}catch{}
  progressState=createProgress();applyProgress();setTrack(selected());
 });
 function readRecords(){
