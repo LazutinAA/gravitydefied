@@ -9,7 +9,7 @@ The browser implementation lives in `web/` and runs against the original reposit
 - Original point packing/filtering and start/finish marker selection.
 - Fixed-point 16.16 helpers with Java-style signed 32-bit conversion and the original `Physics._doIII()` length approximation.
 - Motorcycle state storage follows the original `Physics.m_Hak[6]` / `k.m_ifan[6]` layout: six body elements, each with six state slots.
-- Fixed-point body initialization, mass coefficients, structural constraint anchors, two-buffer integration, original throttle/brake/lean logic, rear-wheel torque, terrain closest-point classification and a first port of collision impulse response.
+- Fixed-point body initialization, mass coefficients, structural constraint anchors, two-buffer integration, original throttle/brake/lean logic, rear-wheel torque, terrain closest-point classification, collision impulse response and original wheelbase break thresholds.
 - The browser runs a fixed 20 ms (50 Hz) simulation tick, split into two smaller fixed-point integration substeps with repeated near-contact resolution while the original adaptive collision loop is being completed.
 - Original rider/frame anchor geometry, articulated sprite placement, rotating wheel spokes, animated start/finish flags, perspective track projection, smoothed camera and progress bar.\n- Per-track best times saved locally in the browser; original-format custom MRG packs can be imported from the level menu.\n- Installable/offline PWA shell with a service worker and cached original track/sprite assets.
 - GitHub Actions runs syntax checks and Node tests against the original MRG archive and physics fixtures.
