@@ -314,4 +314,39 @@ export class MotorcyclePhysics {
     this.speed=(left.ex+right.ex)*4/65535;
     return {x:this.center.x,y:this.center.y,angle:this.angle,speed:this.speed,crashed:this.crashed,broken:this.broken};
   }
+  stepAdaptive(dt,input,groundAt){
+    if(this.crashed||this.broken||this.finished)return;
+    this.setInput(input);this.time+=dt;this._qvV();this.frontWheelBad=false;
+    let start=0,end=1310,iterations=0;
+    while(start<1310&&iterations++<20&&!this.crashed){
+      this.contactBody=-1;
+      this._advance(end-start);
+      let collision=this._collide(this.previous,groundAt);
+      if(this.crashed)break;
+      if(collision===0){
+        end=(start+end)>>1;
+        if(end-start<65){this.crashed=true;break;}
+        continue;
+      }
+      if(collision===1){
+        let passes=0;
+        while(collision===1&&passes++<8&&!this.crashed){
+          this._resolve(this.previous);
+          collision=this._collide(this.previous,groundAt);
+        }
+        if(collision===0||collision===1){this.crashed=true;break;}
+      }
+      start=end;end=1310;
+      this.index=this.previous;this.previous=this.index===0?1:0;
+    }
+    if(start<1310&&!this.crashed)this.crashed=true;
+    this.snapshot();
+    const left=this._state(1,this.backup),right=this._state(2,this.backup);
+    const wheelDx=I(left.x-right.x),wheelDy=I(left.y-right.y);
+    const wheelDistance=I(mul(wheelDx,wheelDx)+mul(wheelDy,wheelDy));
+    if(wheelDistance<0xf0000||wheelDistance>0x460000)this.broken=true;
+    this.speed=(left.ex+right.ex)*4/65535;
+    return {x:this.center.x,y:this.center.y,angle:this.angle,speed:this.speed,crashed:this.crashed,broken:this.broken};
+  }
+
 }
