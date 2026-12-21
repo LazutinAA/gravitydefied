@@ -12,9 +12,13 @@ public final class ReferenceMain {
   Physics physics=new Physics(loader);
   physics._byteIV(1);
   physics.setLeague(league);
-  int result=0;
+  int result=0,completed=0;
   for(int i=0;i<ticks;i++){
+   int throttle=i<20?1:i<40?0:-1;
+   int steering=i<20?0:i<40?1:-1;
+   physics._aIIV(throttle,steering);
    result=physics._dovI();
+   completed++;
    physics._charvV();
    physics._voidvV();
    if(result==3||result==5)break;
