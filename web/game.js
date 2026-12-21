@@ -82,7 +82,7 @@ function drawBike(){
  const wheel=(index,name)=>{
   const radius=0x1c000,j1=fpMul(radius,58982);
   sprite(name,p[index].x,p[index].y,0);
-  let v=rotate(j1,0,n[index].angleFixed||0);
+  let wheelAngle=n[index].angleFixed||0;if(index===2)wheelAngle=Math.round(wheelAngle/1.75);\n  let v=rotate(j1,0,wheelAngle);
   const step=0x141b2;
   for(let i=0;i<5;i++){
    line(p[index],{x:p[index].x+v.x,y:p[index].y+v.y},"#111",1);
@@ -95,7 +95,7 @@ function drawBike(){
  // Main frame and fork, drawn from the original physics anchor points.
  line(p[3],p[1],"#303030",2);line(p[4],p[2],"#303030",2);
  line(p[0],p[3],"#303030",3);line(p[0],p[4],"#303030",3);
- line(p[3],p[4],"#303030",3);
+ line(p[3],p[1],"#303030",2);
  const dx=p[3].x-p[4].x,dy=p[3].y-p[4].y,d=fpLen(dx,dy)||1;
  const ux=fpDiv(dx,d),uy=fpDiv(dy,d),nx=-uy,ny=ux;
  // Original engine and front-fender attachment offsets.
@@ -130,23 +130,24 @@ function drawBike(){
  // Original chassis brace and secondary frame triangulation.
  const v=(x,y)=>({x:I32(x),y:I32(y)});
  const q=p[2],front=p[1],rear=p[4],upper=p[3];
- const k2=v(q.x+fpMul(ux,32768),q.y+fpMul(uy,32768));
- const i3=v(q.x-fpMul(ux,32768),q.y-fpMul(uy,32768));
- const k3=v(a0.x+fpMul(nx,32768),a0.y+fpMul(ny,32768));
- const i4=v(k3.x-fpMul(nx,0x20000),k3.y-fpMul(ny,0x20000));
- const k4=v(i4.x+fpMul(ux,65536),i4.y+fpMul(uy,65536));
- const i5=v(i4.x+fpMul(nx,49152)+fpMul(ux,49152),i4.y+fpMul(ny,49152)+fpMul(uy,49152));
- const k5=v(i4.x+fpMul(ux,32768),i4.y+fpMul(uy,32768));
- const k6=v(rear.x-fpMul(nx,49152),rear.y-fpMul(ny,49152));
- const i7=v(k6.x-fpMul(nx,0x20000)+fpMul(ux,16384),k6.y-fpMul(ny,0x20000)+fpMul(uy,16384));
- const k8=v(upper.x+fpMul(ux,32768),upper.y+fpMul(uy,32768));
- const i9=v(upper.x+fpMul(ux,0x1c000)-fpMul(nx,32768),upper.y+fpMul(uy,0x1c000)-fpMul(ny,32768));
+ const k2=v(q.x+fpMul(nx,32768),q.y+fpMul(ny,32768));
+ const i3=v(q.x-fpMul(nx,32768),q.y-fpMul(ny,32768));
+ const k3=v(a0.x+fpMul(ux,32768),a0.y+fpMul(uy,32768));
+ const i4=v(k3.x-fpMul(ux,0x20000),k3.y-fpMul(uy,0x20000));
+ const k4=v(i4.x+fpMul(nx,0x10000),i4.y+fpMul(ny,0x10000));
+ const i5=v(i4.x+fpMul(ux,49152)+fpMul(nx,49152),i4.y+fpMul(uy,49152)+fpMul(ny,49152));
+ const k5=v(i4.x+fpMul(nx,32768),i4.y+fpMul(ny,32768));
+ const k6=v(rear.x-fpMul(ux,49152),rear.y-fpMul(uy,49152));
+ const i7=v(k6.x-fpMul(nx,32768),k6.y-fpMul(ny,32768));
+ const k7=v(k6.x-fpMul(ux,0x20000)+fpMul(nx,16384),k6.y-fpMul(uy,0x20000)+fpMul(ny,16384));
+ const k8=v(upper.x+fpMul(nx,32768),upper.y+fpMul(ny,32768));
+ const i9=v(upper.x+fpMul(nx,0x1c000)-fpMul(ux,32768),upper.y+fpMul(ny,0x1c000)-fpMul(uy,32768));
  line(k2,k4,"#444",1);line(i3,i4,"#444",1);line(k3,i4,"#444",2);
  line(k3,upper,"#444",2);line(i5,k8,"#444",1);line(k8,i9,"#444",1);
  line(upper,front,"#444",1);line(i9,front,"#444",1);line(k4,i7,"#444",1);
- line(i5,k6,"#444",1);line(k6,i7,"#444",1);line(i7,k7(),"#444",1);
+ line(i5,k6,"#444",1);line(k6,k7,"#444",1);line(i7,k7,"#444",1);
  ctx.restore();
- function k7(){return v(k6.x-fpMul(nx,0x20000)+fpMul(ux,16384),k6.y-fpMul(ny,0x20000)+fpMul(uy,16384))}
+
 }function draw(){ctx.fillStyle="#dce4e2";ctx.fillRect(0,0,W,H);ctx.fillStyle="#cbd7d4";for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(i*76+20,110+(i%3)*24,34,0,7);ctx.fill()}if(!track)return;const sx=track.points[track.startIndex],ex=track.points[track.finishIndex];cameraX=Math.max(px(track.points[0][0])-110,Math.min(px(track.points.at(-1)[0])-370,bike?bike.center.x-110:cameraX));cameraY=bike?bike.center.y:cameraY;lineTrack();if(sx)flag(px(sx[0]),px(sx[1]),"s_flag_start0","START");if(ex)flag(px(ex[0]),px(ex[1]),"s_flag_finish0","FINISH");drawBike()}
 function reset(){if(!track)return;const x=I32(track.startX*2),y=I32(track.startY*2);bike=new MotorcyclePhysics(x,y);elapsed=0;acc=0;last=0;running=true;menu.classList.add("hidden");finish.classList.add("hidden");cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 function end(msg){
