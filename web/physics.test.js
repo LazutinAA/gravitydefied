@@ -112,10 +112,11 @@ test("suspension and chassis coefficients match original Physics.setLeague", () 
   for (let league=0; league<4; league++) {
     const bike=new MotorcyclePhysics(0,0x300000,{league});
     for (const [key,value] of Object.entries(expected[league])) assert.equal(bike[key],value,league+":"+key);
-    assert.equal(bike.anchors[0][0],0x40000);
+    assert.equal(bike.anchors[0][0],expected[league].qI);
     assert.equal(bike.anchors[0][2],0x40000);
     assert.equal(bike.anchors[5][2],fp(0x40000,45875));
-    assert.equal(bike.anchors[5][0],0x40000);
+    assert.equal(bike.anchors[5][0],fp(expected[league].qI,6553));
+    assert.equal(bike.anchors[7][0],fp(expected[league].qI,0x11999));
   }
 });
 
