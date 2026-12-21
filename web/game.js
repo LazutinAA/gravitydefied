@@ -1,6 +1,7 @@
 import { loadMrg, parseMrgHeader, parseMrgTrack } from "./levels.js";
 import { MotorcyclePhysics, createTrackCollisionQuery } from "./physics.js";
 import { fpMul, fpDiv, fpLength, fpSin, fpCos } from "./fpmath.js";
+import { createProgress, isGroupUnlocked, isLeagueUnlocked, isTrackUnlocked, completeOriginalTrack } from "./progress.js";
 const canvas=document.querySelector("#game"),ctx=canvas.getContext("2d",{alpha:false});
 const menu=document.querySelector("#menu"),finish=document.querySelector("#finish");
 const statusEl=document.querySelector("#status"),timerEl=document.querySelector("#timer");
@@ -16,16 +17,7 @@ for(const name of ["s_wheel1","s_wheel2","s_bluearm","s_bluebody","s_blueleg","s
 }
 const recordKey="gravity-defied-records-v1";
 const progressKey="gravity-defied-progress-v1";
-function readProgress(){
- try{
-  const p=JSON.parse(localStorage.getItem(progressKey)||"{}");
-  return {
-   unlockedGroups:Math.max(0,Math.min(2,Number(p.unlockedGroups??0))),
-   unlockedLeagues:Math.max(0,Math.min(3,Number(p.unlockedLeagues??0))),
-   unlockedTracks:[0,1,2].map(i=>Math.max(0,Math.min(30,Number(p.unlockedTracks?.[i]??(i===0?1:0)))))
-  };
- }catch{return {unlockedGroups:0,unlockedLeagues:0,unlockedTracks:[1,0,0]}}
-}
+function readProgress(){try{return createProgress(JSON.parse(localStorage.getItem(progressKey)||"{}"))}catch{return createProgress()}}
 progressState=readProgress();
 
 function readRecords(){try{return JSON.parse(localStorage.getItem(recordKey)||"{}")}catch{return {}}}
@@ -36,7 +28,7 @@ function groups(){return archive?.groups||[]}
 function fillTracks(){
  const group=+categoryEl.value,tracks=groups()[group]||[],custom=packId!=="original";
  levelEl.replaceChildren();
- tracks.forEach((t,i)=>{const o=document.createElement("option");o.value=i;o.textContent=t.name;o.disabled=!custom&&i>=(progressState.unlockedTracks[group]||0);levelEl.append(o)});
+ tracks.forEach((t,i)=>{const o=document.createElement("option");o.value=i;o.textContent=t.name;o.disabled=!custom&&!isTrackUnlocked(progressState,group,i);levelEl.append(o)});
  if(levelEl.options.length&&levelEl.options[+levelEl.value]?.disabled){
   const first=Array.from(levelEl.options).find(o=>!o.disabled);if(first)levelEl.value=first.value;
  }
@@ -52,21 +44,15 @@ function applyProgress(){
 function completeTrack(){
  const group=+categoryEl.value,index=+levelEl.value,count=(groups()[group]||[]).length,custom=packId!=="original";
  if(!custom){
-  progressState.unlockedTracks[group]=Math.max(progressState.unlockedTracks[group]||0,Math.min(count,index+2));
-  if(index===count-1){
-   progressState.unlockedGroups=Math.max(progressState.unlockedGroups,Math.min(2,group+1));
-   progressState.unlockedLeagues=Math.max(progressState.unlockedLeagues,Math.min(3,group+1));
-   if(group+1<3)progressState.unlockedTracks[group+1]=Math.max(progressState.unlockedTracks[group+1]||0,1);
-  }
+  const result=completeOriginalTrack(progressState,group,index,count);
+  progressState=result.progress;nextTarget=result.nextTarget;
   try{localStorage.setItem(progressKey,JSON.stringify(progressState))}catch{}
   applyProgress();
+ }else{
+  nextTarget=index+1<count?{group,track:index+1}:group+1<groups().length?{group:group+1,track:0}:null;
  }
- if(index+1<count)nextTarget={group,track:index+1};
- else if(group+1<groups().length&&(custom||group+1<=progressState.unlockedGroups))nextTarget={group:group+1,track:0};
- else nextTarget=null;
  nextBtn.classList.toggle("hidden",!nextTarget);
 }
-function selected(){return groups()[+categoryEl.value]?.[+levelEl.value]}
 function setTrack(t){if(restartTimer)clearTimeout(restartTimer);restartTimer=0;nextTarget=null;nextBtn.classList.add("hidden");track=t;if(!t)return;trackCollision=createTrackCollisionQuery(t.points);shadowAlpha=0;const x=I32(t.startX*2),y=I32(t.startY*2);bike=new MotorcyclePhysics(x,y,{league:Number(leagueEl.value)});elapsed=0;running=false;cameraX=bike.center.x-110;cameraY=bike.center.y;statusEl.textContent=t.name.toUpperCase();timerEl.textContent="00:00.00";showBest();menu.classList.remove("hidden");finish.classList.add("hidden");draw()}
 const I32=n=>n|0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
