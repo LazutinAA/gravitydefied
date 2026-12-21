@@ -7,7 +7,7 @@ public final class ReferenceMain {
   int ticks=Integer.parseInt(args[1]);
   int sx=(int)Long.decode(args[2]).longValue();
   int sy=(int)Long.decode(args[3]).longValue();
-  Loader loader=args.length>4&&"flat".equals(args[4])?Loader.flat(sx,sy):args.length>4&&"slope".equals(args[4])?Loader.slope(sx,sy):args.length>4&&"curve".equals(args[4])?Loader.curve(sx,sy):new Loader(sx,sy);
+  Loader loader=args.length>4&&"flat".equals(args[4])?Loader.flat(sx,sy):args.length>4&&"slope".equals(args[4])?Loader.slope(sx,sy):args.length>4&&"curve".equals(args[4])?Loader.curve(sx,sy):args.length>4&&"original".equals(args[4])?Loader.original():new Loader(sx,sy);
   Helpers.setLevelLoader(loader);
   Physics physics=new Physics(loader);
   physics._byteIV(1);
@@ -21,7 +21,7 @@ public final class ReferenceMain {
    completed++;
    physics._charvV();
    physics._voidvV();
-   if(result==3||result==5)break;
+   if(result==1||result==2||result==3||result==5)break;
   }
   var field=Physics.class.getDeclaredField("m_vaI");field.setAccessible(true);int slot=field.getInt(physics);
   System.out.print("{\"league\":"+league+",\"ticks\":"+completed+",\"result\":"+result+",\"slot\":"+slot+",\"nodes\":[");
