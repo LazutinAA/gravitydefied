@@ -7,7 +7,7 @@ public final class ReferenceMain {
   int ticks=Integer.parseInt(args[1]);
   int sx=(int)Long.decode(args[2]).longValue();
   int sy=(int)Long.decode(args[3]).longValue();
-  Loader loader=args.length>4&&"flat".equals(args[4])?Loader.flat(sx,sy):new Loader(sx,sy);
+  Loader loader=args.length>4&&"flat".equals(args[4])?Loader.flat(sx,sy):args.length>4&&"slope".equals(args[4])?Loader.slope(sx,sy):new Loader(sx,sy);
   Helpers.setLevelLoader(loader);
   Physics physics=new Physics(loader);
   physics._byteIV(1);
