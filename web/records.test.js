@@ -17,9 +17,12 @@ test("high scores retain the three fastest times in order",()=>{
   assert.deepEqual(scores,[{name:"JKL",time:800},{name:"DEF",time:900},{name:"GHI",time:1100}]);
 });
 
-test("duplicate times do not displace an existing score and times are capped",()=>{
-  const old=[{name:"AAA",time:1000}];
-  assert.deepEqual(insertHighScore(old,"BBB",1000),old);
+test("equal times keep insertion order and can occupy a later podium place",()=>{
+  const old=[{name:"AAA",time:1000},{name:"BBB",time:1200}];
+  assert.deepEqual(insertHighScore(old,"CCC",1000),[{name:"AAA",time:1000},{name:"CCC",time:1000},{name:"BBB",time:1200}]);
+});
+
+test("times are capped to the original maximum",()=>{
   assert.equal(insertHighScore([],"AAA",MAX_TIME_CENTISECONDS+10)[0].time,MAX_TIME_CENTISECONDS);
 });
 
