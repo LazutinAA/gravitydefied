@@ -8,4 +8,6 @@ python3 -m http.server 8080
 
 Open http://localhost:8080/web/.
 
-See [WEB_PORT.md](WEB_PORT.md) for implementation status and fidelity notes. The current branch loads all 30 original MRG tracks and uses original game logo/bike/flag assets. Bike movement is still a provisional simulation; the original Physics.java integrator and exact rendering remain to be ported.
+The port loads the original 30 MRG tracks and original visual assets. The browser physics now uses the original six-body/six-state layout and fixed-point integration as its foundation, but input, collision edge cases, rendering and progression are still being ported and verified. It is not yet a complete Android-equivalent release.
+
+See [WEB_PORT.md](WEB_PORT.md) for implementation status and the remaining parity checklist. Tests: `npm run test:web`.
