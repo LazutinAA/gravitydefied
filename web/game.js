@@ -189,9 +189,10 @@ function drawBike(){
   const c=fpCos(angle),sn=fpSin(angle);
   return {x:fpMul(c,x)-fpMul(sn,y),y:fpMul(sn,x)+fpMul(c,y)};
  };
- const wheel=(index,name)=>{
-  const radius=0x1c000,j1=fpMul(radius,58982);
-  sprite(name,p[index].x,p[index].y,0);
+ const wheel=(index)=>{
+  const radius=0x1c000,j1=fpMul(radius,58982),league=Number(leagueEl.value);
+  const small=league>=2||(league===1&&index===2);
+  sprite(small?"s_wheel1":"s_wheel2",p[index].x,p[index].y,0);
   let wheelAngle=n[index].angleFixed||0;if(index===2)wheelAngle=Math.round(wheelAngle/1.75);
   let v=rotate(j1,0,wheelAngle);
   const step=0x141b2;
@@ -214,7 +215,7 @@ function drawBike(){
  const fenderAngle=Math.atan2(a0.y-a4.y,a0.x-a4.x)-Math.PI+Math.PI/12;
  if(settingsState.bikeSprite){sprite("s_engine",eX,eY,engineAngle);sprite("s_fender",fX,fY,fenderAngle)}
  // Original renderer paints engine/fender first, then wheels and their rotating spokes.
- wheel(1,"s_wheel1");wheel(2,"s_wheel2");
+ wheel(1);wheel(2);
  if(!settingsState.bikeSprite)line(p[3],p[1],"#303030",2);
  // Rider silhouette: the original three-pose fixed-point skeleton interpolated by lean.
  const D=[[0x2e666,0xfffe999a],[0x3e666,0xfffc6667],[0x51999,0xfffe4000],[0x60000,-42598],[0x49999,6553],[0x10000,0xfffecccd],[13107,0xfffecccd],[0x46666,0x14ccc]];
