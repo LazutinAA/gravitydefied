@@ -69,14 +69,8 @@ export class MotorcyclePhysics {
     ];
     const league=[0,1,2,3].includes(this.league)?this.league:1;
     this.massScale=league===0?0x140000:0x140000;
-    this.wheelSpring=0x40000;
     this.xI=0x40000;
     this.damping=6553;
-    this.bodyParams=league===0?
-      {gravity:0x110000,limit:0x3200000,stiff:19660,friction:32768}:
-      league===2?{gravity:0x140000,limit:0x47e0000,stiff:32768,friction:39321}:
-      league===3?{gravity:0x160000,limit:0x4b00000,stiff:32768,friction:65536}:
-      {gravity:0x110000,limit:0x3e80000,stiff:32768,friction:26214};
     this.gravity=0x190000;
     this.PI=league===3?0x160000:league===2?0x140000:0x110000;
     this.QI=league===3?0x4b00000:league===2?0x47e0000:league===0?0x3200000:0x3e80000;
@@ -86,8 +80,6 @@ export class MotorcyclePhysics {
     this.abI=league===0?327:6553;
     this.qI=league>=2?0x14a0000:0x12c0000;
     this.aeI=league===0?19660:32768;this.adI=league===0?19660:32768;this.WI=league===0?0:26214;
-    this.constraintStrength=0x10000;
-    this.suspension=0x50000;
     for(let i=0;i<6;i++){
       const [kind,diam,dx,dy,extra]=setup[i],b=this.bodies[i];
       b.radius=RADII[kind];b.kind=kind;b.mass=RADII[kind];b.extra=extra;
@@ -109,14 +101,14 @@ export class MotorcyclePhysics {
   }
   _initConstraintOffsets(){
     // Original ten SimpleMenuElement constraint anchors.
+    const q=this.qI;
     this.anchors=[
-      [this.xI,0x38000,this.xI],[this.xI,0x38000,this.xI],
-      [this.xI,0x39b05,this.xI],[this.xI,0x39b05,this.xI],
-      [this.xI,0x40000,this.xI],[this.xI,0x35aa6,mul(this.xI,45875)],
-      [this.xI,0x35aa6,this.xI],[this.xI,0x2d413,this.xI],
-      [this.xI,0x2d413,this.xI],[this.xI,0x50000,this.xI]
-    ];
-  }
+      [q,0x38000,this.xI],[q,0x38000,this.xI],
+      [q,0x39b05,this.xI],[q,0x39b05,this.xI],
+      [q,0x40000,this.xI],[mul(q,6553),0x35aa6,mul(this.xI,45875)],
+      [mul(q,6553),0x35aa6,this.xI],[mul(q,0x11999),0x2d413,this.xI],
+      [mul(q,0x11999),0x2d413,this.xI],[mul(q,0x11999),0x50000,this.xI]
+    ];  }
   get nodes(){
     return this.bodies.map(b=>{const n=b.nodes[this.backup];return {x:n.x*4/65535,y:n.y*4/65535,rawX:n.x,rawY:n.y,rotation:n.b/65536,angleFixed:n.b,angularVelocity:n.spin/65536,grounded:!!n.grounded}});
   }
