@@ -9,6 +9,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Extract the first original MRG track
+        run: node reference/extract-original-track.js > /tmp/original-track-0.csv && cat /tmp/original-track-0.csv
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
