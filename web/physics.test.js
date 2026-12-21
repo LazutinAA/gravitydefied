@@ -151,3 +151,20 @@ test("collision projection handles zero-length source segments like Loader",()=>
   assert.equal(result.type,0);
   assert.equal(result.ny,66642);
 });
+
+test("six original body elements initialize at Java Physics coordinates and masses",()=>{
+  const sx=0x200000,sy=0x310000,bike=new MotorcyclePhysics(sx,sy,{league:1});
+  const offsets=[[0,0],[0x38000,0],[-0x38000,0],[0x20000,0x30000],[-0x20000,0x30000],[0,0x50000]];
+  const diameters=[0x58000,0x18000,0x58000,0x38000,0x38000,0x48000];
+  const radii=[0x1c000,0x10000,0x10000,0x10000,0x10000,0x8000];
+  for(let i=0;i<6;i++){
+    const n=bike.bodies[i].nodes[0];
+    assert.equal(n.x,sx+offsets[i][0],"body "+i+" x");
+    assert.equal(n.y,sy+offsets[i][1],"body "+i+" y");
+    assert.equal(bike.bodies[i].radius,radii[i],"body "+i+" radius");
+    const base=Math.floor((0x1000000000000/diameters[i])/65536)|0;
+    assert.equal(bike.bodies[i].invMass,fp(base,0x140000),"body "+i+" inverse mass");
+    assert.equal(bike.bodies[i].nodes[5].x,n.x);
+    assert.equal(bike.bodies[i].nodes[5].y,n.y);
+  }
+});
