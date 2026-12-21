@@ -22,7 +22,7 @@ public final class ReferenceMain {
   System.out.print("{\"league\":"+league+",\"ticks\":"+ticks+",\"result\":"+result+",\"nodes\":[");
   for(int i=0;i<6;i++){
    if(i>0)System.out.print(",");
-   var n=physics.m_aaan[i];
+   var n=physics.m_Hak[i].m_ifan[5];
    System.out.print("{\"x\":"+n.x+",\"y\":"+n.y+",\"vx\":"+n.m_eI+",\"vy\":"+n.m_dI+",\"spin\":"+n.m_gotoI+"}");
   }
   System.out.println("]}");
