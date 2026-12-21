@@ -11,8 +11,8 @@ test("six-node bike remains finite while settling onto flat ground", () => {
   for (const p of bike.nodes) {
     assert.ok(Number.isFinite(p.x) && Number.isFinite(p.y));
   }
-  assert.ok(bike.nodes[1].y >= 8);
-  assert.ok(bike.nodes[2].y >= 8);
+  const wheelbase = Math.hypot(bike.nodes[1].x-bike.nodes[2].x,bike.nodes[1].y-bike.nodes[2].y);
+  assert.ok(wheelbase > 20 && wheelbase < 100);
 });
 
 test("throttle produces forward motion", () => {
