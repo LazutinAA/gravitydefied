@@ -35,7 +35,3 @@ jobs:
             java -cp /tmp/gd-reference org.happysanta.gd.Game.ReferenceMain "$league" 60 0x200000 0x300000 curve
           done > /tmp/gd-java-curve.jsonl
           cat /tmp/gd-java-curve.jsonl
-          for league in 0 1 2 3; do
-            java -cp /tmp/gd-reference org.happysanta.gd.Game.ReferenceMain "$league" 60 0x200000 0x300000 slope
-          done > /tmp/gd-java-slope.jsonl
-          cat /tmp/gd-java-slope.jsonl
