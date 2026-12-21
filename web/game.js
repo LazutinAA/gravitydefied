@@ -5,7 +5,8 @@ const statusEl=document.querySelector("#status"),timerEl=document.querySelector(
 const categoryEl=document.querySelector("#category"),levelEl=document.querySelector("#level");
 const W=480,H=640,DT=1/60,keys={left:false,right:false,gas:false,brake:false};
 let archive,track,bike,running=false,elapsed=0,acc=0,last=0,raf=0,cameraX=0,cameraY=0;
-const px=n=>n>>13, startPx=n=>n/4096;
+// Physics initializes body coordinates as startX << 1; GameView renders them in 1/16384 units.
+const px=n=>n>>13, startPx=n=>n/8192;
 const sprites={};
 for(const name of ["s_wheel1","s_wheel2","s_bluearm","s_bluebody","s_blueleg","s_engine","s_fender","s_helmet","s_steering","s_flag_start0","s_flag_finish0"]){
  const img=new Image();img.src="../res/drawable-hdpi/"+name+".png";img.onload=draw;sprites[name]=img;
