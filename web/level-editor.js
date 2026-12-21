@@ -12,6 +12,7 @@ export function normalizeLevel(raw){
  return {schemaVersion:2,name:String(raw.name||"МОЯ ТРАССА").slice(0,32),points,startIndex,finishIndex,startX,startY,finishX,finishY:points[finishIndex][1]};
 }
 function loadSaved(){try{const x=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(x)?x.map(normalizeLevel):[]}catch{return []}}
+export function screenToWorld(x,y){return [Math.round(x*SCALE),Math.round((520-y)*SCALE)]}
 export function createLevelEditor({onPlay}){
  const root=document.createElement("section");root.id="level-editor";root.className="level-editor hidden";
  root.innerHTML=`<div class="editor-head"><b>РЕДАКТОР ТРАСС</b><button data-action="close">✕</button></div>
@@ -23,7 +24,6 @@ export function createLevelEditor({onPlay}){
  const canvas=root.querySelector("canvas"),ctx=canvas.getContext("2d"),name=root.querySelector("[data-name]"),status=root.querySelector("[data-status]"),levelSelect=root.querySelector("[data-level]"),file=root.querySelector("[data-file]");
  let points=[],startIndex=0,finishIndex=1,selected=-1,mode="select",drag=-1,levels=loadSaved();
  const say=t=>status.textContent=t;
- export function screenToWorld(x,y){return [Math.round(x*SCALE),Math.round((520-y)*SCALE)]}
  const world=screenToWorld;
  function fresh(){points=[world(80,360),world(280,320),world(500,390),world(720,300),world(920,350)];startIndex=1;finishIndex=points.length-1;selected=-1;name.value="МОЯ ТРАССА";render()}
  function screenPoint(p){return [p[0]/SCALE,520-p[1]/SCALE]}
