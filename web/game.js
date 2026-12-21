@@ -8,7 +8,7 @@ const canvas=document.querySelector("#game"),ctx=canvas.getContext("2d",{alpha:f
 const menu=document.querySelector("#menu"),finish=document.querySelector("#finish"),pauseEl=document.querySelector("#pause");
 const statusEl=document.querySelector("#status"),timerEl=document.querySelector("#timer");
 const categoryEl=document.querySelector("#category"),levelEl=document.querySelector("#level"),leagueEl=document.querySelector("#league"),bestEl=document.querySelector("#best-record"),playerNameEl=document.querySelector("#player-name"),scoreboardEl=document.querySelector("#scoreboard"),finishScoreboardEl=document.querySelector("#finish-scoreboard");
-const importBtn=document.querySelector("#import-pack"),originalBtn=document.querySelector("#original-pack"),packFile=document.querySelector("#pack-file"),nextBtn=document.querySelector("#next");
+const importBtn=document.querySelector("#import-pack"),originalBtn=document.querySelector("#original-pack"),packFile=document.querySelector("#pack-file"),nextBtn=document.querySelector("#next"),clearRecordsBtn=document.querySelector("#clear-records"),resetProgressBtn=document.querySelector("#reset-progress");
 const settingInputs={perspective:document.querySelector("#setting-perspective"),shadows:document.querySelector("#setting-shadows"),driverSprite:document.querySelector("#setting-driver"),bikeSprite:document.querySelector("#setting-bike"),lookAhead:document.querySelector("#setting-lookahead"),vibrate:document.querySelector("#setting-vibrate")};
 const W=480,H=640,DT=1/50,keys={left:false,right:false,gas:false,brake:false};
 let archive,originalArchive=null,track,bike,trackCollision=null,shadowAlpha=0,packId="original",running=false,restartTimer=0,progressState=null,nextTarget=null,elapsed=0,started=false,startGateX=0,acc=0,last=0,raf=0,cameraX=0,cameraY=0;
@@ -38,6 +38,15 @@ function saveSettings(){
 applySettingsUI();
 Object.values(settingInputs).forEach(input=>input?.addEventListener("change",saveSettings));
 playerNameEl?.addEventListener("change",()=>{playerNameEl.value=normalizePlayerName(playerNameEl.value);try{localStorage.setItem(playerNameKey,playerNameEl.value)}catch{}});
+clearRecordsBtn?.addEventListener("click",()=>{
+ if(!window.confirm("Очистить все таблицы рекордов?"))return;
+ localStorage.removeItem(recordKey);localStorage.removeItem("gravity-defied-records-v1");showBest();
+});
+resetProgressBtn?.addEventListener("click",()=>{
+ if(!window.confirm("Сбросить открытые трассы, лиги и все рекорды?"))return;
+ localStorage.removeItem(progressKey);localStorage.removeItem(recordKey);localStorage.removeItem("gravity-defied-records-v1");
+ progressState=createProgress();applyProgress();setTrack(selected());
+});
 function readRecords(){
  try{
   const saved=JSON.parse(localStorage.getItem(recordKey)||"null");
