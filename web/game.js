@@ -20,8 +20,10 @@ for(const name of ["s_wheel1","s_wheel2","s_bluearm","s_bluebody","s_blueleg","s
 const recordKey="gravity-defied-records-v2";
 const progressKey="gravity-defied-progress-v1";
 const settingsKey="gravity-defied-settings-v1";
+const playerNameKey="gravity-defied-player-name-v1";
 function readProgress(){try{return createProgress(JSON.parse(localStorage.getItem(progressKey)||"{}"))}catch{return createProgress()}}
 progressState=readProgress();
+try{playerNameEl.value=normalizePlayerName(localStorage.getItem(playerNameKey)||playerNameEl.value)}catch{}
 let settingsState=(()=>{try{return normalizeSettings(JSON.parse(localStorage.getItem(settingsKey)||"{}"))}catch{return normalizeSettings()}})();
 
 function applySettingsUI(){
@@ -49,8 +51,9 @@ function showBest(){
  if(scoreboardEl){scoreboardEl.replaceChildren();scores.forEach((entry,i)=>{const li=document.createElement("li");li.textContent=(i+1)+". "+entry.name+"  "+formatCentiseconds(entry.time);scoreboardEl.append(li)})}
 }
 function saveHighScore(){
+ const name=normalizePlayerName(playerNameEl?.value);if(playerNameEl)playerNameEl.value=name;try{localStorage.setItem(playerNameKey,name)}catch{}
  const records=readRecords(),key=currentTrackKey(),table=records[key]||{},league=String(leagueEl.value),old=table[league]||[];
- const name=normalizePlayerName(playerNameEl?.value),time=Math.max(1,Math.round(elapsed*100));
+ const time=Math.max(1,Math.round(elapsed*100));
  const rank=old.findIndex(x=>x.time>time),position=rank<0?old.length:rank,inserted=position<3,next=insertHighScore(old,name,time);
  if(inserted){table[league]=next;records[key]=table;try{localStorage.setItem(recordKey,JSON.stringify(records))}catch{}}
  showBest();return inserted;
