@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { MotorcyclePhysics } from "./physics.js";
 
-const flat = () => ({ y: 0, slope: 0 });
+const flat = () => ({ type: 2, nx: 0, ny: 0 });
 
 test("six-node bike remains finite while settling onto flat ground", () => {
   const bike = new MotorcyclePhysics(0, 55);
