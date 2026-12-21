@@ -27,7 +27,8 @@ test("browser module imports are all present in the offline precache",()=>{
   const match=worker.match(/const CORE = \[([\s\S]*?)\];/);
   const entries=JSON.parse("["+match[1]+"]");
   const imports=[...game.matchAll(/from "\.\/([^"]+)"/g)].map(m=>"./web/"+m[1]);
-  assert.match(game,/import \{\s*normalizeSettings\s*\} from "\.\/settings\.js"/);\n  assert.match(game,/import \{\s*normalizeSelection\s*\} from "\.\/selection\.js"/);
+  assert.match(game,/import \{\s*normalizeSettings\s*\} from "\.\/settings\.js"/);
+  assert.match(game,/import {\s*normalizeSelection\s*\} from "\.\/selection\.js"/);
   for(const path of imports)assert.ok(entries.includes(path),`missing imported module from precache: ${path}`);
   assert.equal(new Set(entries).size,entries.length,"precache entries must be unique");
 });
