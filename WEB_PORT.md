@@ -12,7 +12,7 @@ The browser implementation lives in `web/` and uses the original repository asse
 - Fixed-point body initialization, per-league motor/steering/braking parameters and original suspension spring/damping constants, structural constraint anchors, two-buffer integration, throttle/brake/lean controls, rear-wheel torque, terrain closest-point classification, a first collision impulse-response port and original wheelbase break thresholds.
 - Fixed 20 ms (50 Hz) simulation tick, split into two smaller fixed-point integration substeps with repeated near-contact resolution.
 - Original rider/frame anchor geometry, articulated pose interpolation, rotating wheel spokes, animated start/finish flags, perspective track projection, dynamic track shadow, smoothed camera and progress bar.
-- Local best times and original-style track/league unlock progression; the next-track action advances through unlocked tracks.
+- Original three-place, per-track/per-league high score tables with three-character player initials, tie ordering, time cap and migration of earlier browser best times; track/league unlock progression and next-track advancement.
 - Import of original-format custom MRG packs and a way to switch back to the original archive.
 - Installable/offline PWA shell with a root-scope service worker caching the original track and sprite assets.
 - GitHub Actions syntax checks and Node tests for the original MRG archive, progression, PWA cache, physics controls and all 30 tracks.
