@@ -10,6 +10,7 @@ This branch starts the browser implementation in `web/`.
 - Original MRG header and track-record parser, including CP1251 names and delta/escape-coded points.
 - Track selection and rendering from the original `assets/levels.mrg` archive.
 - Fixed 16.16 arithmetic helper module and Node tests.
+- Verified the repository's original 5,123-byte MRG archive: 3 groups, 10 tracks per group, all 30 records parse to their expected byte boundaries.
 - Provisional bike simulation and responsive keyboard/touch controls.
 
 ## Fidelity warning
