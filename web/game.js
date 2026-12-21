@@ -18,9 +18,11 @@ for(const name of ["s_wheel1","s_wheel2","s_bluearm","s_bluebody","s_blueleg","s
  const img=new Image();img.src="../res/drawable-hdpi/"+name+".png";img.onload=draw;sprites[name]=img;
 }
 const recordKey="gravity-defied-records-v2";
-const progressKey="gravity-defied-progress-v1";\nconst settingsKey="gravity-defied-settings-v1";
+const progressKey="gravity-defied-progress-v1";
+const settingsKey="gravity-defied-settings-v1";
 function readProgress(){try{return createProgress(JSON.parse(localStorage.getItem(progressKey)||"{}"))}catch{return createProgress()}}
-progressState=readProgress();\nlet settingsState=(()=>{try{return normalizeSettings(JSON.parse(localStorage.getItem(settingsKey)||"{}"))}catch{return normalizeSettings()}})();
+progressState=readProgress();
+let settingsState=(()=>{try{return normalizeSettings(JSON.parse(localStorage.getItem(settingsKey)||"{}"))}catch{return normalizeSettings()}})();
 
 function applySettingsUI(){
  for(const [key,input] of Object.entries(settingInputs))if(input)input.checked=!!settingsState[key];
