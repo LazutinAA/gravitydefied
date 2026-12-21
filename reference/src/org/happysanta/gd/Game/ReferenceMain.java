@@ -14,7 +14,7 @@ public final class ReferenceMain {
   physics.setLeague(league);
   int result=0,completed=0;
   for(int i=0;i<ticks;i++){
-   int phase=ticks/3;
+   int phase=args.length>5?Integer.parseInt(args[5]):ticks/3;
    int throttle=i<phase?1:i<phase*2?0:-1;
    int steering=i<phase?0:i<phase*2?1:-1;
    physics._aIIV(throttle,steering);
