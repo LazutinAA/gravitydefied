@@ -42,6 +42,7 @@ test("reads every original level from assets/levels.mrg", () => {
     const track = parseMrgTrack(buffer, meta.pointer);
     assert.ok(track.points.length >= 2, meta.name);
     assert.ok(track.points.every(point => point.length === 2), meta.name);
+    assert.ok(track.points.every((point, i, all) => i === 0 || all[i - 1][0] < point[0]), meta.name);
   }
 });
 test("fixed point arithmetic retains 16.16 scale", () => {
