@@ -14,7 +14,7 @@ Open http://localhost:8080/ (redirects to the game) or http://localhost:8080/web
 - `↑`: throttle
 - `↓`: brake
 - `R`: restart the current track
-- `Esc`: return to the level menu
+- `P / Esc`: pause or resume the current run; use the pause screen to return to the level menu
 
 The on-screen buttons support touch and multitouch. Choose a track group, track and physics league in the menu. Use **ЗАГРУЗИТЬ MRG-ПАК** to import an original-format custom level archive. The **НАСТРОЙКИ** panel controls perspective, shadows, rider/bike sprites, look-ahead camera and vibration. Three-place per-league records with persistent player initials, Android-style tie ordering and unlocked tracks/leagues are stored locally. Finishing a track unlocks the next one; completing a difficulty group unlocks the next group and physics league. The PWA manifest and service worker allow installation and offline launch after the first successful load.
 
