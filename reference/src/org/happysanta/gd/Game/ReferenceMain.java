@@ -24,7 +24,7 @@ public final class ReferenceMain {
   for(int i=0;i<6;i++){
    if(i>0)System.out.print(",");
    var n=physics.m_Hak[i].m_ifan[slot];
-   System.out.print("{\"x\":"+n.x+",\"y\":"+n.y+",\"vx\":"+n.m_eI+",\"vy\":"+n.m_dI+",\"spin\":"+n.m_gotoI+"}");
+   System.out.print("{\"x\":"+n.x+",\"y\":"+n.y+",\"vx\":"+n.m_eI+",\"vy\":"+n.m_dI+",\"angle\":"+n.m_bI+",\"spin\":"+n.m_gotoI+"}");
   }
   System.out.println("]}");
  }
