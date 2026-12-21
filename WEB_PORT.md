@@ -23,7 +23,7 @@ The browser implementation lives in `web/` and uses the original repository asse
 - Capture deterministic state-by-state fixtures from the original Android engine for each league, representative tracks, inputs, wheel contacts and crashes. Current all-track tests are stability/behavior smoke tests, not parity proofs.
 - Validate the exact crash/finish state codes and all edge cases, including rider/vehicle separation and the original auto-balance path when enabled.
 - Finish exact camera smoothing and perspective/shadow parity; the browser renderer ports the main geometry but still needs screenshot comparisons for sprite transforms, dimensions, layering and animation timing.
-- Recreate the remaining original menu screens, settings and progression details. The browser menu currently implements the core selectors, unlock flow, records and custom MRG import, not every Android menu screen.
+- Recreate the remaining original menu screens and fine-grained settings/progression details. The browser menu implements the core selectors, unlock flow, records, reset actions and custom MRG import, but not every Android menu screen.
 
 The current browser build is an actively tested work in progress. It is not yet a complete or verified one-to-one copy of the Android game.
 
