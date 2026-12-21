@@ -44,3 +44,4 @@
 .editor-saved{text-align:center;font-size:10px;color:#bbb}
 .editor-saved select{max-width:70%;padding:7px;background:#252525;color:#eee;border:1px solid #666}
 @media(max-width:420px){.editor-toolbar button,.editor-actions button{font-size:8px;padding:8px 6px}.editor-help{font-size:9px}}
+.pause.hidden{display:none}
