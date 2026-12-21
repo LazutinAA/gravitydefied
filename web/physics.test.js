@@ -79,3 +79,10 @@ test("all 30 original tracks accept fixed-point collision simulation", () => {
   }
   assert.equal(count,30);
 });
+
+test("rear-wheel torque transfers into forward motion on flat ground", () => {
+  const bike=new MotorcyclePhysics(0,0x300000);
+  const initial=bike.center.x;
+  for(let i=0;i<180&&!bike.crashed;i++)bike.step(1/60,{gas:true},flatGround);
+  assert.ok(bike.center.x>initial,JSON.stringify({initial,current:bike.center,crashed:bike.crashed}));
+});
