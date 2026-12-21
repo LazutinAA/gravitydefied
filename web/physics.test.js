@@ -87,3 +87,17 @@ test("rear-wheel torque transfers into forward motion on flat ground", () => {
   for(let i=0;i<180&&!bike.crashed&&!bike.broken;i++)bike.step(1/60,{gas:true},flatGround);
   assert.ok(bike.center.x>initial,JSON.stringify({initial,current:bike.center,crashed:bike.crashed}));
 });
+
+test("all four original physics leagues initialize independently", () => {
+  for (let league = 0; league < 4; league++) {
+    const bike = new MotorcyclePhysics(0, 0x300000, { league });
+    assert.equal(bike.league, league);
+    for (let i = 0; i < 60 && !bike.crashed && !bike.broken; i++) {
+      bike.step(1 / 50, { gas: i < 20, right: i >= 20 && i < 40, brake: i >= 40 }, noTrack);
+    }
+    for (const body of bike.bodies) {
+      const n = body.nodes[5];
+      assert.ok(Number.isFinite(n.x) && Number.isFinite(n.y));
+    }
+  }
+});
