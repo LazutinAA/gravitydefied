@@ -2,13 +2,14 @@ const STORAGE_KEY="gravity-defied-custom-levels-v2";
 const SCALE=8192;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function normalizeLevel(raw){
- if(!raw||!Array.isArray(raw.points)||raw.points.length<2)throw new Error("В уровне должно быть минимум две точки");
+ if(!raw||!Array.isArray(raw.points)||raw.points.length<3)throw new Error("В уровне должно быть минимум три точки");
  const points=raw.points.map(p=>{if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite))throw new Error("Некорректная точка");const x=Math.round(p[0]),y=Math.round(p[1]);if(x< -0x7fffffff||x>0x7fffffff||y< -0x80000000||y>0x7fffffff)throw new Error("Координаты вне диапазона");return [x,y]});
  for(let i=1;i<points.length;i++)if(points[i][0]<=points[i-1][0])throw new Error("Точки трассы должны идти слева направо с возрастающим X");
- const startIndex=clamp(Math.round(raw.startIndex??0),0,points.length-2),finishIndex=clamp(Math.round(raw.finishIndex??points.length-1),startIndex+1,points.length-1);
- const startX=startIndex>0?points[startIndex-1][0]:points[0][0]-1;
+ const startIndex=clamp(Math.round(raw.startIndex??1),1,points.length-2),finishIndex=clamp(Math.round(raw.finishIndex??points.length-1),startIndex+1,points.length-1);
+ const startX=startIndex===1?points[0][0]-1:points[startIndex-2][0];
+ const startY=Math.min(0x7fffffff,points[startIndex-1][1]+0x20000);
  const finishX=points[finishIndex-1][0];
- return {schemaVersion:2,name:String(raw.name||"МОЯ ТРАССА").slice(0,32),points,startIndex,finishIndex,startX,startY:points[startIndex][1],finishX,finishY:points[finishIndex][1]};
+ return {schemaVersion:2,name:String(raw.name||"МОЯ ТРАССА").slice(0,32),points,startIndex,finishIndex,startX,startY,finishX,finishY:points[finishIndex][1]};
 }
 function loadSaved(){try{const x=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(x)?x.map(normalizeLevel):[]}catch{return []}}
 export function createLevelEditor({onPlay}){
@@ -24,7 +25,7 @@ export function createLevelEditor({onPlay}){
  const say=t=>status.textContent=t;
  export function screenToWorld(x,y){return [Math.round(x*SCALE),Math.round((520-y)*SCALE)]}
  const world=screenToWorld;
- function fresh(){points=[world(80,360),world(280,320),world(500,390),world(720,300),world(920,350)];startIndex=0;finishIndex=points.length-1;selected=-1;name.value="МОЯ ТРАССА";render()}
+ function fresh(){points=[world(80,360),world(280,320),world(500,390),world(720,300),world(920,350)];startIndex=1;finishIndex=points.length-1;selected=-1;name.value="МОЯ ТРАССА";render()}
  function screenPoint(p){return [p[0]/SCALE,520-p[1]/SCALE]}
  function render(){
   ctx.fillStyle="#dce4e2";ctx.fillRect(0,0,1000,520);ctx.strokeStyle="#c1ceca";ctx.lineWidth=1;
@@ -36,7 +37,7 @@ export function createLevelEditor({onPlay}){
  }
  function pointAt(e){const r=canvas.getBoundingClientRect();return [clamp((e.clientX-r.left)*1000/r.width,0,999),clamp((e.clientY-r.top)*520/r.height,0,519)]}
  function nearest(x,y){let best=-1,dist=22**2;points.forEach((p,i)=>{const [px,py]=screenPoint(p),d=(px-x)**2+(py-y)**2;if(d<dist){dist=d;best=i}});return best}
- canvas.addEventListener("pointerdown",e=>{const [x,y]=pointAt(e),hit=nearest(x,y);if(mode==="start"||mode==="finish"){if(hit>=0){if(mode==="start"&&hit<finishIndex)startIndex=hit;if(mode==="finish"&&hit>startIndex)finishIndex=hit;selected=hit;render()}return}
+ canvas.addEventListener("pointerdown",e=>{const [x,y]=pointAt(e),hit=nearest(x,y);if(mode==="start"||mode==="finish"){if(hit>=0){if(mode==="start"&&hit>=1&&hit<finishIndex)startIndex=hit;if(mode==="finish"&&hit>startIndex)finishIndex=hit;selected=hit;render()}return}
   if(hit>=0){selected=hit;drag=hit;canvas.setPointerCapture(e.pointerId);render();return}
   const w=world(x,y),idx=points.findIndex(p=>p[0]>w[0]);if(idx<0)points.push(w);else points.splice(idx,0,w);
   selected=points.findIndex(p=>p===w);if(points.length===2){startIndex=0;finishIndex=1}else{if(selected<=startIndex)startIndex++;if(selected<=finishIndex)finishIndex++}render();
@@ -51,7 +52,7 @@ export function createLevelEditor({onPlay}){
    if(action==="close"){root.classList.add("hidden");return}
    if(action==="new"){fresh();say("Новая трасса");return}
    if(action==="select")mode="select";if(action==="start"||action==="finish")mode=action;
-   if(action==="delete"&&selected>=0){if(points.length<=2)throw new Error("Нужно оставить минимум две точки");points.splice(selected,1);if(selected<=startIndex)startIndex=Math.max(0,startIndex-1);if(selected<=finishIndex)finishIndex=Math.max(startIndex+1,finishIndex-1);selected=-1;render()}
+   if(action==="delete"&&selected>=0){if(points.length<=3)throw new Error("Нужно оставить минимум три точки");points.splice(selected,1);if(selected<=startIndex)startIndex=Math.max(0,startIndex-1);if(selected<=finishIndex)finishIndex=Math.max(startIndex+1,finishIndex-1);selected=-1;render()}
    if(action==="save"){const l=snapshot(),i=levels.findIndex(x=>x.name===l.name);if(i>=0)levels[i]=l;else levels.push(l);localStorage.setItem(STORAGE_KEY,JSON.stringify(levels));refreshSaved();levelSelect.value=String(i>=0?i:levels.length-1);say("Сохранено в этом браузере")}
    if(action==="play"){const l=snapshot();root.classList.add("hidden");onPlay(l)}
    if(action==="export"){download(snapshot(),(name.value||"level").replace(/[^\w-]+/g,"_")+".json");say("JSON экспортирован")}
