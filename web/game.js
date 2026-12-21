@@ -3,6 +3,7 @@ import { MotorcyclePhysics, createTrackCollisionQuery } from "./physics.js";
 import { fpMul, fpDiv, fpLength, fpSin, fpCos } from "./fpmath.js";
 import { createProgress, isGroupUnlocked, isLeagueUnlocked, isTrackUnlocked, completeOriginalTrack } from "./progress.js";
 import { insertHighScore, formatCentiseconds, normalizePlayerName, migrateLegacyRecords } from "./records.js";
+import { normalizeSettings } from "./settings.js";
 const canvas=document.querySelector("#game"),ctx=canvas.getContext("2d",{alpha:false});
 const menu=document.querySelector("#menu"),finish=document.querySelector("#finish"),pauseEl=document.querySelector("#pause");
 const statusEl=document.querySelector("#status"),timerEl=document.querySelector("#timer");
