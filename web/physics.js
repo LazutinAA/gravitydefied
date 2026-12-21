@@ -53,7 +53,7 @@ export class MotorcyclePhysics {
     this.suspension=0x50000;
     for(let i=0;i<6;i++){
       const [kind,diam,dx,dy,extra]=setup[i],b=this.bodies[i];
-      b.radius=RADII[kind];b.mass=RADII[kind];b.extra=extra;
+      b.radius=RADII[kind];b.kind=kind;b.mass=RADII[kind];b.extra=extra;
       const invMass=div(div(0x1000000000000,diam),1);
       b.invMass=mul(invMass,this.massScale);
       for(const slot of [0,5]){
@@ -143,7 +143,7 @@ export class MotorcyclePhysics {
     for(let i=0;i<6;i++){
       if(i===3||i===4)continue;
       const n=this._state(i,slot),r=this.bodies[i].radius;
-      const q=groundAt(n.x,n.y,r,this.bodies[i].mass);
+      const q=groundAt(n.x,n.y,r,this.bodies[i].kind);
       if(!q||q.type===2)continue;
       this.normalX=q.nx|0;this.normalY=q.ny|0;
       if(i===5)this.crashed=true;
