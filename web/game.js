@@ -5,9 +5,9 @@ const canvas=document.querySelector("#game"),ctx=canvas.getContext("2d",{alpha:f
 const menu=document.querySelector("#menu"),finish=document.querySelector("#finish");
 const statusEl=document.querySelector("#status"),timerEl=document.querySelector("#timer");
 const categoryEl=document.querySelector("#category"),levelEl=document.querySelector("#level"),leagueEl=document.querySelector("#league"),bestEl=document.querySelector("#best-record");
-const importBtn=document.querySelector("#import-pack"),originalBtn=document.querySelector("#original-pack"),packFile=document.querySelector("#pack-file");
+const importBtn=document.querySelector("#import-pack"),originalBtn=document.querySelector("#original-pack"),packFile=document.querySelector("#pack-file"),nextBtn=document.querySelector("#next");
 const W=480,H=640,DT=1/50,keys={left:false,right:false,gas:false,brake:false};
-let archive,originalArchive=null,track,bike,trackCollision=null,shadowAlpha=0,packId="original",running=false,restartTimer=0,elapsed=0,acc=0,last=0,raf=0,cameraX=0,cameraY=0;
+let archive,originalArchive=null,track,bike,trackCollision=null,shadowAlpha=0,packId="original",running=false,restartTimer=0,progressState=null,nextTarget=null,elapsed=0,acc=0,last=0,raf=0,cameraX=0,cameraY=0;
 // Physics initializes body coordinates as startX << 1; GameView renders them in 1/16384 units.
 const px=n=>n>>13, startPx=n=>n/8192;
 const sprites={};
@@ -15,14 +15,59 @@ for(const name of ["s_wheel1","s_wheel2","s_bluearm","s_bluebody","s_blueleg","s
  const img=new Image();img.src="../res/drawable-hdpi/"+name+".png";img.onload=draw;sprites[name]=img;
 }
 const recordKey="gravity-defied-records-v1";
+const progressKey="gravity-defied-progress-v1";
+function readProgress(){
+ try{
+  const p=JSON.parse(localStorage.getItem(progressKey)||"{}");
+  return {
+   unlockedGroups:Math.max(0,Math.min(2,Number(p.unlockedGroups??0))),
+   unlockedLeagues:Math.max(0,Math.min(3,Number(p.unlockedLeagues??0))),
+   unlockedTracks:[0,1,2].map(i=>Math.max(0,Math.min(30,Number(p.unlockedTracks?.[i]??(i===0?1:0)))))
+  };
+ }catch{return {unlockedGroups:0,unlockedLeagues:0,unlockedTracks:[1,0,0]}}
+}
+progressState=readProgress();
+
 function readRecords(){try{return JSON.parse(localStorage.getItem(recordKey)||"{}")}catch{return {}}}
 function formatTime(seconds){const cs=Math.floor(seconds*100)%100,whole=Math.floor(seconds);return String(Math.floor(whole/60)).padStart(2,"0")+":"+String(whole%60).padStart(2,"0")+"."+String(cs).padStart(2,"0")}
 function currentLevelKey(){return packId+":"+categoryEl.value+":"+levelEl.value+":"+leagueEl.value}
 function showBest(){const best=readRecords()[currentLevelKey()];if(bestEl)bestEl.textContent="ЛУЧШЕЕ ВРЕМЯ: "+(Number.isFinite(best)?formatTime(best):"—")}
 function groups(){return archive?.groups||[]}
-function fillTracks(){levelEl.replaceChildren();(groups()[+categoryEl.value]||[]).forEach((t,i)=>{const o=document.createElement("option");o.value=i;o.textContent=t.name;levelEl.append(o)})}
+function fillTracks(){
+ const group=+categoryEl.value,tracks=groups()[group]||[],custom=packId!=="original";
+ levelEl.replaceChildren();
+ tracks.forEach((t,i)=>{const o=document.createElement("option");o.value=i;o.textContent=t.name;o.disabled=!custom&&i>=(progressState.unlockedTracks[group]||0);levelEl.append(o)});
+ if(levelEl.options.length&&levelEl.options[+levelEl.value]?.disabled){
+  const first=Array.from(levelEl.options).find(o=>!o.disabled);if(first)levelEl.value=first.value;
+ }
+}
+function applyProgress(){
+ const custom=packId!=="original";
+ Array.from(categoryEl.options).forEach((o,i)=>o.disabled=!custom&&i>progressState.unlockedGroups);
+ if(categoryEl.options.length&&categoryEl.options[+categoryEl.value]?.disabled)categoryEl.value=String(progressState.unlockedGroups);
+ Array.from(leagueEl.options).forEach((o,i)=>o.disabled=!custom&&i>progressState.unlockedLeagues);
+ if(leagueEl.options[+leagueEl.value]?.disabled)leagueEl.value=String(progressState.unlockedLeagues);
+ fillTracks();
+}
+function completeTrack(){
+ const group=+categoryEl.value,index=+levelEl.value,count=(groups()[group]||[]).length,custom=packId!=="original";
+ if(!custom){
+  progressState.unlockedTracks[group]=Math.max(progressState.unlockedTracks[group]||0,Math.min(count,index+2));
+  if(index===count-1){
+   progressState.unlockedGroups=Math.max(progressState.unlockedGroups,Math.min(2,group+1));
+   progressState.unlockedLeagues=Math.max(progressState.unlockedLeagues,Math.min(3,group+1));
+   if(group+1<3)progressState.unlockedTracks[group+1]=Math.max(progressState.unlockedTracks[group+1]||0,1);
+  }
+  try{localStorage.setItem(progressKey,JSON.stringify(progressState))}catch{}
+  applyProgress();
+ }
+ if(index+1<count)nextTarget={group,track:index+1};
+ else if(group+1<groups().length&&(custom||group+1<=progressState.unlockedGroups))nextTarget={group:group+1,track:0};
+ else nextTarget=null;
+ nextBtn.classList.toggle("hidden",!nextTarget);
+}
 function selected(){return groups()[+categoryEl.value]?.[+levelEl.value]}
-function setTrack(t){if(restartTimer)clearTimeout(restartTimer);restartTimer=0;track=t;if(!t)return;trackCollision=createTrackCollisionQuery(t.points);shadowAlpha=0;const x=I32(t.startX*2),y=I32(t.startY*2);bike=new MotorcyclePhysics(x,y,{league:Number(leagueEl.value)});elapsed=0;running=false;cameraX=bike.center.x-110;cameraY=bike.center.y;statusEl.textContent=t.name.toUpperCase();timerEl.textContent="00:00.00";showBest();menu.classList.remove("hidden");finish.classList.add("hidden");draw()}
+function setTrack(t){if(restartTimer)clearTimeout(restartTimer);restartTimer=0;nextTarget=null;nextBtn.classList.add("hidden");track=t;if(!t)return;trackCollision=createTrackCollisionQuery(t.points);shadowAlpha=0;const x=I32(t.startX*2),y=I32(t.startY*2);bike=new MotorcyclePhysics(x,y,{league:Number(leagueEl.value)});elapsed=0;running=false;cameraX=bike.center.x-110;cameraY=bike.center.y;statusEl.textContent=t.name.toUpperCase();timerEl.textContent="00:00.00";showBest();menu.classList.remove("hidden");finish.classList.add("hidden");draw()}
 const I32=n=>n|0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fpLen=fpLength;
@@ -183,7 +228,7 @@ function drawBike(){
  ctx.restore();
 
 }function draw(){ctx.fillStyle="#dce4e2";ctx.fillRect(0,0,W,H);ctx.fillStyle="#cbd7d4";for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(i*76+20,110+(i%3)*24,34,0,7);ctx.fill()}if(!track)return;const sx=track.points[track.startIndex],ex=track.points[track.finishIndex];const targetX=Math.max(px(track.points[0][0])-110,Math.min(px(track.points.at(-1)[0])-370,bike?bike.center.x-110:cameraX));cameraX+=(targetX-cameraX)*0.125;const targetY=bike?bike.center.y:cameraY;cameraY+=(targetY-cameraY)*0.125;perspectiveTrack();drawShadow();drawBike();lineTrack();if(sx)flag(px(sx[0]),px(sx[1]),"start","START");if(ex)flag(px(ex[0]),px(ex[1]),"finish","FINISH");const startLine=px(track.points[track.startIndex][0]),finishLine=px(track.points[track.finishIndex][0]);const span=Math.max(1,finishLine-startLine);const progress=clamp((bike.nodes[1].x-startLine)/span,0,1);ctx.fillStyle="#c4c4c4";ctx.fillRect(0,0,W,3);ctx.fillStyle="#29aa27";ctx.fillRect(0,0,W*progress,3)}
-function reset(){if(restartTimer)clearTimeout(restartTimer);restartTimer=0;if(!track)return;const x=I32(track.startX*2),y=I32(track.startY*2);bike=new MotorcyclePhysics(x,y,{league:Number(leagueEl.value)});elapsed=0;acc=0;last=0;running=true;menu.classList.add("hidden");finish.classList.add("hidden");cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function reset(){if(restartTimer)clearTimeout(restartTimer);restartTimer=0;nextTarget=null;nextBtn.classList.add("hidden");if(!track)return;const x=I32(track.startX*2),y=I32(track.startY*2);bike=new MotorcyclePhysics(x,y,{league:Number(leagueEl.value)});elapsed=0;acc=0;last=0;running=true;menu.classList.add("hidden");finish.classList.add("hidden");cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 function end(msg){
  running=false;statusEl.textContent=msg;finish.querySelector("b").textContent=msg;
  if(msg==="ФИНИШ!"){
@@ -191,7 +236,7 @@ function end(msg){
   if(!Number.isFinite(old)||elapsed<old){records[key]=elapsed;try{localStorage.setItem(recordKey,JSON.stringify(records))}catch{};if(bestEl)bestEl.textContent="НОВЫЙ РЕКОРД: "+formatTime(elapsed)}
  }
  finish.classList.remove("hidden");
- if(msg==="АВАРИЯ"){
+ if(msg==="АВАРИЯ"){nextTarget=null;nextBtn.classList.add("hidden");
   const delay=bike?.crashed?1000:3000;
   restartTimer=setTimeout(()=>{restartTimer=0;if(!running&&!finish.classList.contains("hidden"))reset()},delay);
  }
@@ -206,7 +251,7 @@ window.addEventListener("blur",()=>Object.keys(keys).forEach(k=>setKey(k,false))
 document.querySelectorAll("[data-key]").forEach(b=>{const k=b.dataset.key;b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setKey(k,true)});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)))});
 document.querySelector("#start").addEventListener("click",reset);
 importBtn.addEventListener("click",()=>packFile.click());
-originalBtn.addEventListener("click",()=>{if(!originalArchive)return;archive=originalArchive;packId="original";categoryEl.replaceChildren();["Лёгкие","Средние","Сложные"].forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;categoryEl.append(o)});fillTracks();setTrack(selected());document.querySelector("#pack-info").textContent=archive.groups.reduce((n,g)=>n+g.length,0)+" ОРИГИНАЛЬНЫХ ТРАСС ИЗ MRG"});
+originalBtn.addEventListener("click",()=>{if(!originalArchive)return;archive=originalArchive;packId="original";categoryEl.replaceChildren();["Лёгкие","Средние","Сложные"].forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;categoryEl.append(o)});applyProgress();setTrack(selected());document.querySelector("#pack-info").textContent=archive.groups.reduce((n,g)=>n+g.length,0)+" ОРИГИНАЛЬНЫХ ТРАСС ИЗ MRG"});
 packFile.addEventListener("change",async()=>{
  const file=packFile.files?.[0];if(!file)return;
  try{
@@ -214,14 +259,15 @@ packFile.addEventListener("change",async()=>{
   archive={byteLength:buffer.byteLength,groups:header.groups.map(group=>group.map(meta=>({...meta,...parseMrgTrack(buffer,meta.pointer)})))};
   packId=file.name;categoryEl.replaceChildren();
   archive.groups.forEach((group,i)=>{const o=document.createElement("option");o.value=i;o.textContent=["ГРУППА 1","ГРУППА 2","ГРУППА 3"][i];categoryEl.append(o)});
-  categoryEl.value="0";fillTracks();levelEl.value="0";setTrack(selected());
+  categoryEl.value="0";applyProgress();levelEl.value="0";setTrack(selected());
   document.querySelector("#pack-info").textContent=file.name+" · "+archive.groups.reduce((n,g)=>n+g.length,0)+" ТРАСС";
  }catch(error){statusEl.textContent="ОШИБКА MRG";console.error(error)}
  packFile.value="";
-});document.querySelector("#restart").addEventListener("click",reset);
+});nextBtn.addEventListener("click",()=>{if(!nextTarget)return;const target=nextTarget;categoryEl.value=String(target.group);fillTracks();levelEl.value=String(target.track);setTrack(selected());reset()});
+document.querySelector("#restart").addEventListener("click",reset);
 document.querySelector("#back").addEventListener("click",()=>{if(restartTimer)clearTimeout(restartTimer);restartTimer=0;running=false;menu.classList.remove("hidden");finish.classList.add("hidden")});
 categoryEl.addEventListener("change",()=>{fillTracks();setTrack(selected())});levelEl.addEventListener("change",()=>setTrack(selected()));leagueEl.addEventListener("change",()=>setTrack(selected()));
-(async()=>{try{statusEl.textContent="ЗАГРУЗКА УРОВНЕЙ…";archive=await loadMrg("../assets/levels.mrg");originalArchive=archive;categoryEl.replaceChildren();["Лёгкие","Средние","Сложные"].forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;categoryEl.append(o)});fillTracks();setTrack(selected());document.querySelector("#pack-info").textContent=archive.groups.reduce((n,g)=>n+g.length,0)+" ОРИГИНАЛЬНЫХ ТРАСС ИЗ MRG"}catch(e){statusEl.textContent="ОШИБКА";document.querySelector(".overlay p").textContent=e.message;console.error(e)}})();
+(async()=>{try{statusEl.textContent="ЗАГРУЗКА УРОВНЕЙ…";archive=await loadMrg("../assets/levels.mrg");originalArchive=archive;categoryEl.replaceChildren();["Лёгкие","Средние","Сложные"].forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;categoryEl.append(o)});applyProgress();setTrack(selected());document.querySelector("#pack-info").textContent=archive.groups.reduce((n,g)=>n+g.length,0)+" ОРИГИНАЛЬНЫХ ТРАСС ИЗ MRG"}catch(e){statusEl.textContent="ОШИБКА";document.querySelector(".overlay p").textContent=e.message;console.error(e)}})();
 new ResizeObserver(resize).observe(canvas);resize();
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
