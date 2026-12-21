@@ -6,7 +6,7 @@ const flat = (x,y,r,k,vx,vy) => ((y/2-0x10000)<0 && vy<0) ? { type: 0, nx: 0, ny
 
 test("six-node bike remains finite while settling onto flat ground", () => {
   const bike = new MotorcyclePhysics(0, 0x300000);
-  for (let i = 0; i < 240; i++) bike.step(1 / 60, {}, flat);
+  for (let i = 0; i < 240; i++) {\n    bike.step(1 / 60, {}, flat);\n    const w = Math.hypot(bike.nodes[1].x-bike.nodes[2].x,bike.nodes[1].y-bike.nodes[2].y);\n    assert.ok(w < 100, `wheelbase exploded at tick ${i+1}: ${w}`);\n  }
   assert.equal(bike.nodes.length, 6);
   for (const p of bike.nodes) {
     assert.ok(Number.isFinite(p.x) && Number.isFinite(p.y));
