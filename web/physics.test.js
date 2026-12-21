@@ -179,3 +179,11 @@ test("Loader collision query distinguishes hard, near and clear terrain contacts
   assert.equal(clear.type,2);
   assert.ok(hard.ny>0&&near.ny>0);
 });
+
+test("collision query scans all nearby segments instead of only four neighbors",()=>{
+  const points=Array.from({length:257},(_,i)=>[i*0x1000,0x50000]);
+  points[240]=[240*0x1000,0];points[241]=[241*0x1000,0];
+  const query=createTrackCollisionQuery(points);
+  const result=query(0x200000,0x20000,0x1c000,0,0,-0x10000);
+  assert.notEqual(result.type,2);
+});
