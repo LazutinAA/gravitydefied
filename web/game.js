@@ -232,6 +232,7 @@ function reset(){if(restartTimer)clearTimeout(restartTimer);restartTimer=0;nextT
 function end(msg){
  running=false;statusEl.textContent=msg;finish.querySelector("b").textContent=msg;
  if(msg==="ФИНИШ!"){
+  completeTrack();
   const records=readRecords(),key=currentLevelKey(),old=records[key];
   if(!Number.isFinite(old)||elapsed<old){records[key]=elapsed;try{localStorage.setItem(recordKey,JSON.stringify(records))}catch{};if(bestEl)bestEl.textContent="НОВЫЙ РЕКОРД: "+formatTime(elapsed)}
  }
