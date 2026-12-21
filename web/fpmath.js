@@ -32,9 +32,11 @@ export function fpAtan2(x, y) {
 /** Exact integer approximation used by Physics._doIII(int, int). */
 export function fpLength(x, y) {
   x |= 0; y |= 0;
-  const ax = x >= 0 ? x : -x;
-  const ay = y >= 0 ? y : -y;
-  const hi = Math.max(ax, ay), lo = Math.min(ax, ay);
-  const value = ((64448n * BigInt(hi) >> 16n) + (28224n * BigInt(lo) >> 16n));
-  return Number(value) | 0;
+  const ax = (x >= 0 ? x : -x) | 0;
+  const ay = (y >= 0 ? y : -y) | 0;
+  const hi = ay >= ax ? ay : ax;
+  const lo = ay >= ax ? ax : ay;
+  const major = Number((64448n * BigInt(hi)) >> 16n) | 0;
+  const minor = Number((28224n * BigInt(lo)) >> 16n) | 0;
+  return (major + minor) | 0;
 }
