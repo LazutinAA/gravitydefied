@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { MotorcyclePhysics } from "./physics.js";
+import { MotorcyclePhysics, createTrackCollisionQuery } from "./physics.js";
 
 const fixtures=readFileSync(new URL("../reference/fixtures/physics-no-contact-60.jsonl",import.meta.url),"utf8")
   .trim().split("\n").map(line=>JSON.parse(line));
@@ -14,6 +14,35 @@ for(const fixture of fixtures){
     for(let i=0;i<fixture.ticks;i++){
       const input=i<20?{gas:true}:i<40?{right:true}:{brake:true,left:true};
       bike.stepAdaptive(1/50,input,noTrack);
+      completed++;
+      if(bike.crashed||bike.broken)break;
+    }
+    assert.equal(completed,fixture.ticks,"reference tick count");
+    assert.equal(bike.crashed,false,"unexpected head collision");
+    assert.equal(bike.broken,false,"unexpected broken frame");
+    for(let i=0;i<6;i++){
+      const actual=bike.nodes[i],expected=fixture.nodes[i];
+      assert.equal(actual.rawX,expected.x,"node "+i+" x");
+      assert.equal(actual.rawY,expected.y,"node "+i+" y");
+      assert.equal(actual.vx,expected.vx,"node "+i+" vx");
+      assert.equal(actual.vy,expected.vy,"node "+i+" vy");
+      assert.equal(actual.angleFixed,expected.angle,"node "+i+" angle");
+      assert.equal(actual.spin,expected.spin,"node "+i+" spin");
+    }
+  });
+}
+
+const flatFixture=readFileSync(new URL("../reference/fixtures/physics-flat-60.jsonl",import.meta.url),"utf8")
+  .trim().split("\n").map(line=>JSON.parse(line));
+const flatPoints=[[0x80000,0x140000],[0x100000,0x140000],[0x180000,0x140000],[0x200000,0x140000],[0x280000,0x140000],[0x300000,0x140000]];
+const flatTrack=createTrackCollisionQuery(flatPoints);
+for(const fixture of flatFixture){
+  test("Java Physics + Loader collision reference: league "+fixture.league+" flat-track response",()=>{
+    const bike=new MotorcyclePhysics(0x200000,0x300000,{league:fixture.league});
+    let completed=0;
+    for(let i=0;i<fixture.ticks;i++){
+      const input=i<20?{gas:true}:i<40?{right:true}:{brake:true,left:true};
+      bike.stepAdaptive(1/50,input,flatTrack);
       completed++;
       if(bike.crashed||bike.broken)break;
     }
