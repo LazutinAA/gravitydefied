@@ -82,7 +82,8 @@ function drawBike(){
  const wheel=(index,name)=>{
   const radius=0x1c000,j1=fpMul(radius,58982);
   sprite(name,p[index].x,p[index].y,0);
-  let wheelAngle=n[index].angleFixed||0;if(index===2)wheelAngle=Math.round(wheelAngle/1.75);\n  let v=rotate(j1,0,wheelAngle);
+  let wheelAngle=n[index].angleFixed||0;if(index===2)wheelAngle=Math.round(wheelAngle/1.75);
+  let v=rotate(j1,0,wheelAngle);
   const step=0x141b2;
   for(let i=0;i<5;i++){
    line(p[index],{x:p[index].x+v.x,y:p[index].y+v.y},"#111",1);
