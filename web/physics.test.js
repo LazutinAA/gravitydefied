@@ -101,3 +101,20 @@ test("all four original physics leagues initialize independently", () => {
     }
   }
 });
+
+test("suspension and chassis coefficients match original Physics.setLeague", () => {
+  const expected = [
+    { PI:0x110000, QI:0x3200000, charI:0x320000, abI:327, WI:0, AI:32768, longI:0x50000, qI:0x12c0000, aeI:19660, damping:6553 },
+    { PI:0x110000, QI:0x3e80000, charI:0x320000, abI:6553, WI:26214, AI:26214, longI:0x50000, qI:0x12c0000, aeI:32768, damping:6553 },
+    { PI:0x140000, QI:0x47e0000, charI:0x350000, abI:6553, WI:26214, AI:39321, longI:0x50000, qI:0x14a0000, aeI:32768, damping:6553 },
+    { PI:0x160000, QI:0x4b00000, charI:0x360000, abI:6553, WI:26214, AI:0x10000, longI:0x140000, qI:0x14a0000, aeI:32768, damping:6553 }
+  ];
+  for (let league=0; league<4; league++) {
+    const bike=new MotorcyclePhysics(0,0x300000,{league});
+    for (const [key,value] of Object.entries(expected[league])) assert.equal(bike[key],value,league+":"+key);
+    assert.equal(bike.anchors[0][0],0x40000);
+    assert.equal(bike.anchors[0][2],0x40000);
+    assert.equal(bike.anchors[5][2],fp(0x40000,45875));
+    assert.equal(bike.anchors[5][0],0x40000);
+  }
+});
