@@ -222,4 +222,4 @@ export class MotorcyclePhysics {
     if(this.crashed||this.frontWheelBad)this.crashed=true;
     return {x:this.center.x,y:this.center.y,angle:this.angle,speed:this.speed,crashed:this.crashed};
   }
-}}
+}
