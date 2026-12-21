@@ -5,7 +5,7 @@ const canvas=document.querySelector("#game"),ctx=canvas.getContext("2d",{alpha:f
 const menu=document.querySelector("#menu"),finish=document.querySelector("#finish");
 const statusEl=document.querySelector("#status"),timerEl=document.querySelector("#timer");
 const categoryEl=document.querySelector("#category"),levelEl=document.querySelector("#level"),bestEl=document.querySelector("#best-record");
-const W=480,H=640,DT=1/60,keys={left:false,right:false,gas:false,brake:false};
+const W=480,H=640,DT=1/50,keys={left:false,right:false,gas:false,brake:false};
 let archive,track,bike,trackCollision=null,shadowAlpha=0,running=false,elapsed=0,acc=0,last=0,raf=0,cameraX=0,cameraY=0;
 // Physics initializes body coordinates as startX << 1; GameView renders them in 1/16384 units.
 const px=n=>n>>13, startPx=n=>n/8192;
