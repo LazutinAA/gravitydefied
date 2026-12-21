@@ -70,7 +70,7 @@ test("all 30 original tracks accept fixed-point collision simulation", () => {
     const collision=createTrackCollisionQuery(track.points);
     for(let frame=0;frame<120&&!bike.crashed&&!bike.broken;frame++){
       const input=frame<40?{gas:true}:frame<80?{right:true}:{brake:true,left:true};
-      bike.step(1/60,input,collision);
+      bike.stepAdaptive(1/50,input,collision);
       for(const body of bike.bodies){
         const n=body.nodes[5];
         assert.ok(Number.isFinite(n.x)&&Number.isFinite(n.y),meta.name);
