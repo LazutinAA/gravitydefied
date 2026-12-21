@@ -310,7 +310,7 @@ document.querySelector("#resume").addEventListener("click",resumeGame);
 document.querySelector("#pause-restart").addEventListener("click",reset);
 document.querySelector("#pause-menu").addEventListener("click",()=>{running=false;pauseEl.classList.add("hidden");menu.classList.remove("hidden")});
 importBtn.addEventListener("click",()=>packFile.click());
-originalBtn.addEventListener("click",()=>{if(!originalArchive)return;archive=originalArchive;packId="original";categoryEl.replaceChildren();["Лёгкие","Средние","Сложные"].forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;categoryEl.append(o)});applyProgress();setTrack(selected());document.querySelector("#pack-info").textContent=archive.groups.reduce((n,g)=>n+g.length,0)+" ОРИГИНАЛЬНЫХ ТРАСС ИЗ MRG"});
+originalBtn.addEventListener("click",()=>{if(!originalArchive)return;archive=originalArchive;packId="original";categoryEl.replaceChildren();["Лёгкие","Средние","Сложные"].forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;categoryEl.append(o)});applyProgress();categoryEl.value=String(savedSelection.group);fillTracks();levelEl.value=String(savedSelection.track);leagueEl.value=String(savedSelection.league);setTrack(selected());document.querySelector("#pack-info").textContent=archive.groups.reduce((n,g)=>n+g.length,0)+" ОРИГИНАЛЬНЫХ ТРАСС ИЗ MRG"});
 packFile.addEventListener("change",async()=>{
  const file=packFile.files?.[0];if(!file)return;
  try{
