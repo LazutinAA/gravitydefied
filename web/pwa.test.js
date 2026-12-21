@@ -21,3 +21,12 @@ test("every service-worker precache entry exists in the repository", () => {
     assert.ok(existsSync(new URL(path, new URL("../service-worker.js", import.meta.url))), `missing precache asset: ${path}`);
   }
 });
+
+test("browser module imports are all present in the offline precache",()=>{
+  const game=readFileSync(new URL("./game.js",import.meta.url),"utf8");
+  const match=worker.match(/const CORE = \[([\s\S]*?)\];/);
+  const entries=JSON.parse("["+match[1]+"]");
+  const imports=[...game.matchAll(/from "\.\/([^"]+)"/g)].map(m=>"./web/"+m[1]);
+  for(const path of imports)assert.ok(entries.includes(path),`missing imported module from precache: ${path}`);
+  assert.equal(new Set(entries).size,entries.length,"precache entries must be unique");
+});
