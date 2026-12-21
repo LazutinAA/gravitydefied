@@ -210,3 +210,26 @@ for(const fixture of originalFixture240){
     }
   });
 }
+
+const originalFixtureGas80=readFileSync(new URL("../reference/fixtures/physics-original-track-0-gas80-120.jsonl",import.meta.url),"utf8")
+  .trim().split("\n").map(line=>JSON.parse(line));
+for(const fixture of originalFixtureGas80){
+  test("Java Physics + Loader reference: original MRG track 0, league "+fixture.league+", long throttle phase",()=>{
+    const bike=new MotorcyclePhysics(originalStartX*2,originalStartY*2,{league:fixture.league});
+    for(let i=0;i<120;i++){
+      const input=i<80?{gas:true}:{right:true};
+      bike.stepAdaptive(1/50,input,originalTrack);
+    }
+    assert.equal(bike.crashed,false);
+    assert.equal(bike.broken,false);
+    for(let i=0;i<6;i++){
+      const actual=bike.nodes[i],expected=fixture.nodes[i];
+      assert.equal(actual.rawX,expected.x,"node "+i+" x");
+      assert.equal(actual.rawY,expected.y,"node "+i+" y");
+      assert.equal(actual.vx,expected.vx,"node "+i+" vx");
+      assert.equal(actual.vy,expected.vy,"node "+i+" vy");
+      assert.equal(actual.angleFixed,expected.angle,"node "+i+" angle");
+      assert.equal(actual.spin,expected.spin,"node "+i+" spin");
+    }
+  });
+}
