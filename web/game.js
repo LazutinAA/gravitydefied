@@ -3,7 +3,7 @@ import { MotorcyclePhysics } from "./physics.js";
 const canvas=document.querySelector("#game"),ctx=canvas.getContext("2d",{alpha:false});
 const menu=document.querySelector("#menu"),finish=document.querySelector("#finish");
 const statusEl=document.querySelector("#status"),timerEl=document.querySelector("#timer");
-const categoryEl=document.querySelector("#category"),levelEl=document.querySelector("#level");
+const categoryEl=document.querySelector("#category"),levelEl=document.querySelector("#level"),bestEl=document.querySelector("#best-record");
 const W=480,H=640,DT=1/60,keys={left:false,right:false,gas:false,brake:false};
 let archive,track,bike,running=false,elapsed=0,acc=0,last=0,raf=0,cameraX=0,cameraY=0;
 // Physics initializes body coordinates as startX << 1; GameView renders them in 1/16384 units.
@@ -12,10 +12,15 @@ const sprites={};
 for(const name of ["s_wheel1","s_wheel2","s_bluearm","s_bluebody","s_blueleg","s_engine","s_fender","s_helmet","s_steering","s_flag_start0","s_flag_finish0"]){
  const img=new Image();img.src="../res/drawable-hdpi/"+name+".png";img.onload=draw;sprites[name]=img;
 }
+const recordKey="gravity-defied-records-v1";
+function readRecords(){try{return JSON.parse(localStorage.getItem(recordKey)||"{}")}catch{return {}}}
+function formatTime(seconds){const cs=Math.floor(seconds*100)%100,whole=Math.floor(seconds);return String(Math.floor(whole/60)).padStart(2,"0")+":"+String(whole%60).padStart(2,"0")+"."+String(cs).padStart(2,"0")}
+function currentLevelKey(){return categoryEl.value+":"+levelEl.value}
+function showBest(){const best=readRecords()[currentLevelKey()];if(bestEl)bestEl.textContent="ЛУЧШЕЕ ВРЕМЯ: "+(Number.isFinite(best)?formatTime(best):"—")}
 function groups(){return archive?.groups||[]}
 function fillTracks(){levelEl.replaceChildren();(groups()[+categoryEl.value]||[]).forEach((t,i)=>{const o=document.createElement("option");o.value=i;o.textContent=t.name;levelEl.append(o)})}
 function selected(){return groups()[+categoryEl.value]?.[+levelEl.value]}
-function setTrack(t){track=t;if(!t)return;const x=I32(t.startX*2),y=I32(t.startY*2);bike=new MotorcyclePhysics(x,y);elapsed=0;running=false;cameraX=bike.center.x-110;cameraY=bike.center.y;statusEl.textContent=t.name.toUpperCase();timerEl.textContent="00:00.00";menu.classList.remove("hidden");finish.classList.add("hidden");draw()}
+function setTrack(t){track=t;if(!t)return;const x=I32(t.startX*2),y=I32(t.startY*2);bike=new MotorcyclePhysics(x,y);elapsed=0;running=false;cameraX=bike.center.x-110;cameraY=bike.center.y;statusEl.textContent=t.name.toUpperCase();timerEl.textContent="00:00.00";showBest();menu.classList.remove("hidden");finish.classList.add("hidden");draw()}
 const I32=n=>n|0;
 const fpMul=(a,b)=>Number((BigInt(a|0)*BigInt(b|0))>>16n)|0;
 const fpDiv=(a,b)=>b?Number((BigInt(a|0)<<32n)/BigInt(b|0)>>16n)|0:0;
@@ -81,7 +86,14 @@ function drawBike(){
  ctx.restore();
 }function draw(){ctx.fillStyle="#dce4e2";ctx.fillRect(0,0,W,H);ctx.fillStyle="#cbd7d4";for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(i*76+20,110+(i%3)*24,34,0,7);ctx.fill()}if(!track)return;const sx=track.points[track.startIndex],ex=track.points[track.finishIndex];cameraX=Math.max(px(track.points[0][0])-110,Math.min(px(track.points.at(-1)[0])-370,bike?bike.center.x-110:cameraX));cameraY=bike?bike.center.y:cameraY;lineTrack();if(sx)flag(px(sx[0]),px(sx[1]),"s_flag_start0","START");if(ex)flag(px(ex[0]),px(ex[1]),"s_flag_finish0","FINISH");drawBike()}
 function reset(){if(!track)return;const x=I32(track.startX*2),y=I32(track.startY*2);bike=new MotorcyclePhysics(x,y);elapsed=0;acc=0;last=0;running=true;menu.classList.add("hidden");finish.classList.add("hidden");cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
-function end(msg){running=false;statusEl.textContent=msg;finish.querySelector("b").textContent=msg;finish.classList.remove("hidden")}
+function end(msg){
+ running=false;statusEl.textContent=msg;finish.querySelector("b").textContent=msg;
+ if(msg==="ФИНИШ!"){
+  const records=readRecords(),key=currentLevelKey(),old=records[key];
+  if(!Number.isFinite(old)||elapsed<old){records[key]=elapsed;try{localStorage.setItem(recordKey,JSON.stringify(records))}catch{};if(bestEl)bestEl.textContent="НОВЫЙ РЕКОРД: "+formatTime(elapsed)}
+ }
+ finish.classList.remove("hidden");
+}
 function step(){elapsed+=DT;bike.step(DT,keys,groundAt);const c=bike.center;if(bike.crashed)end("АВАРИЯ");if(c.x>=startPx(track.finishX))end("ФИНИШ!");timerEl.textContent=new Date(elapsed*1000).toISOString().slice(14,23)}
 function loop(ts){if(!running)return;if(!last)last=ts;acc+=Math.min(.1,(ts-last)/1000);last=ts;while(acc>=DT&&running){step();acc-=DT}draw();if(running)raf=requestAnimationFrame(loop)}
 function setKey(k,v){keys[k]=v;document.querySelectorAll('[data-key="'+k+'"]').forEach(b=>b.classList.toggle("active",v))}
