@@ -107,8 +107,8 @@ function drawBike(){
  const fY=(a0.y>>1)+(a4.y>>1)+ux-fpMul(uy,0x20000);
  const engineAngle=Math.atan2(a0.y-a3.y,a0.x-a3.x)-Math.PI;
  const fenderAngle=Math.atan2(a0.y-a4.y,a0.x-a4.x)-Math.PI+Math.PI/12;
- sprite("s_engine",eX*2,eY*2,engineAngle);
- sprite("s_fender",fX*2,fY*2,fenderAngle);
+ sprite("s_engine",eX,eY,engineAngle);
+ sprite("s_fender",fX,fY,fenderAngle);
  // Rider silhouette: the original three-pose fixed-point skeleton interpolated by lean.
  const D=[[0x2e666,0xfffe999a],[0x3e666,0xfffc6667],[0x51999,0xfffe4000],[0x60000,-42598],[0x49999,6553],[0x10000,0xfffecccd],[13107,0xfffecccd],[0x46666,0x14ccc]];
  const C=[[0x2cccc,-39321],[0x40000,0xfffe0000],[0x60000,0xffff0000],[0x70000,-39321],[0x48000,6553],[16384,0xfffdcccd],[13107,0xfffecccd],[0x46666,0x14ccc]];
