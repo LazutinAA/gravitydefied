@@ -26,4 +26,4 @@ jobs:
           for league in 0 1 2 3; do
             java -cp /tmp/gd-reference org.happysanta.gd.Game.ReferenceMain "$league" 60 0x200000 0x300000 flat
           done > /tmp/gd-java-flat.jsonl
-          cat /tmp/gd-java-flat.jsonl
+          diff -u reference/fixtures/physics-flat-60.jsonl /tmp/gd-java-flat.jsonl
