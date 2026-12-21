@@ -219,16 +219,18 @@ export class MotorcyclePhysics {
   step(dt,input,groundAt){
     if(this.crashed||this.finished)return;
     this.setInput(input);this.time+=dt;
-    const tick=1310;
-    this.frontWheelBad=false;this.contactBody=-1;
-    this._advance(tick);
-    const collision=this._collide(this.previous,groundAt);
-    if(collision===0||collision===1)this._resolve(this.previous);
-    this.index=this.previous;this.previous=this.index===0?1:0;
+    this.frontWheelBad=false;
+    const subTick=655;
+    for(let sub=0;sub<2;sub++){
+      this.contactBody=-1;
+      this._advance(subTick);
+      const collision=this._collide(this.previous,groundAt);
+      if(collision===0||collision===1)this._resolve(this.previous);
+      this.index=this.previous;this.previous=this.index===0?1:0;
+    }
     this.snapshot();
     const left=this._state(1,this.backup),right=this._state(2,this.backup);
     this.speed=(left.ex+right.ex)*4/65535;
-    if(this.crashed)this.crashed=true;
     return {x:this.center.x,y:this.center.y,angle:this.angle,speed:this.speed,crashed:this.crashed};
   }
 }
