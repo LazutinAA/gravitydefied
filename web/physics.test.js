@@ -118,3 +118,16 @@ test("suspension and chassis coefficients match original Physics.setLeague", () 
     assert.equal(bike.anchors[5][0],0x40000);
   }
 });
+
+test("adaptive solver remains finite in flight and on flat terrain", () => {
+  for (const collision of [noTrack, flatGround]) {
+    const bike=new MotorcyclePhysics(0,0x300000);
+    for(let i=0;i<240&&!bike.crashed&&!bike.broken;i++){
+      bike.stepAdaptive(1/50,{gas:i<80,right:i>=80&&i<140,brake:i>=180},collision);
+      for(const body of bike.bodies){
+        const n=body.nodes[5];
+        assert.ok(Number.isFinite(n.x)&&Number.isFinite(n.y));
+      }
+    }
+  }
+});
