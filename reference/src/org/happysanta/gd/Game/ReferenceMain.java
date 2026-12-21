@@ -32,5 +32,11 @@ public final class ReferenceMain {
    System.out.print("{\"x\":"+n.x+",\"y\":"+n.y+",\"vx\":"+n.m_eI+",\"vy\":"+n.m_dI+",\"angle\":"+n.m_bI+",\"spin\":"+n.m_gotoI+"}");
   }
   System.out.println("]}");
+  if(args.length>6&&"debug".equals(args[6])){
+   var contact=Physics.class.getDeclaredField("m_xaI");contact.setAccessible(true);
+   var head=Physics.class.getDeclaredField("m_mZ");head.setAccessible(true);
+   var front=Physics.class.getDeclaredField("m_NZ");front.setAccessible(true);
+   System.out.println("DEBUG contactBody="+contact.getInt(physics)+" head="+head.getBoolean(physics)+" front="+front.getBoolean(physics));
+  }
  }
 }
