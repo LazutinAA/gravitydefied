@@ -11,8 +11,8 @@ Open http://localhost:8080/ (redirects to the game) or http://localhost:8080/web
 ## Controls
 
 - `← / →`: rider lean
-- `↑`: throttle
-- `↓`: brake
+- `↑ / W / Space`: throttle
+- `↓ / S`: brake
 - `R`: restart the current track
 - `P / Esc`: pause or resume the current run; use the pause screen to return to the level menu
 
