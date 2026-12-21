@@ -17,7 +17,13 @@ function setTrack(t){track=t;if(!t)return;const x=startPx(t.startX),y=startPx(t.
 function groundAt(x){const p=track?.points;if(!p||p.length<2)return null;const wx=x*8192;let lo=0,hi=p.length-1;while(lo<hi){const m=(lo+hi)>>1;if(p[m][0]<wx)lo=m+1;else hi=m}const i=Math.max(0,Math.min(p.length-2,lo-1)),a=p[i],b=p[i+1],dx=b[0]-a[0],f=dx?Math.max(0,Math.min(1,(wx-a[0])/dx)):0;return {y:(a[1]+(b[1]-a[1])*f)/8192,slope:Math.atan2(b[1]-a[1],b[0]-a[0])}}
 function resize(){const d=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingClientRect();canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);draw()}
 function point(x,y){return {x:(x-cameraX)+110,y:470-(y-cameraY)}}
-function lineTrack(){const p=track?.points;if(!p?.length)return;const a=point(px(p[0][0]),px(p[0][1]));ctx.beginPath();ctx.moveTo(a.x,a.y);for(let i=1;i<p.length;i++){const q=point(px(p[i][0]),px(p[i][1]));ctx.lineTo(q.x,q.y)}ctx.lineJoin="round";ctx.lineCap="round";ctx.strokeStyle="#303a38";ctx.lineWidth=4;ctx.stroke();const z=point(px(p.at(-1)[0]),px(p.at(-1)[1]));ctx.lineTo(z.x,H+30);ctx.lineTo(a.x,H+30);ctx.closePath();ctx.fillStyle="#aab9aa";ctx.fill();ctx.beginPath();ctx.moveTo(a.x,a.y);for(let i=1;i<p.length;i++){const q=point(px(p[i][0]),px(p[i][1]));ctx.lineTo(q.x,q.y)}ctx.strokeStyle="#303a38";ctx.lineWidth=4;ctx.stroke()}
+function lineTrack(){
+ const p=track?.points;if(!p?.length)return;
+ const first=point(px(p[0][0]),px(p[0][1]));
+ ctx.beginPath();ctx.moveTo(first.x,first.y);
+ for(let i=1;i<p.length;i++){const q=point(px(p[i][0]),px(p[i][1]));ctx.lineTo(q.x,q.y)}
+ ctx.lineJoin="round";ctx.lineCap="round";ctx.strokeStyle="#00ff00";ctx.lineWidth=2;ctx.stroke();
+}
 function flag(x,y,name,label){const p=point(x,y),img=sprites[name];if(img?.complete&&img.naturalWidth)ctx.drawImage(img,p.x-3,p.y-26);else{ctx.strokeStyle="#39413e";ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x,p.y-40);ctx.stroke()}ctx.fillStyle="#28312e";ctx.font="10px Arial";ctx.fillText(label,p.x+4,p.y+13)}
 function drawBike(){
  if(!bike)return;const p=point(bike.x,bike.y);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(-bike.a);
