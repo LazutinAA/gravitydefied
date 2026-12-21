@@ -69,7 +69,7 @@ export class MotorcyclePhysics {
       [2,0x48000,0,0x50000,0]
     ];
     const league=[0,1,2,3].includes(this.league)?this.league:1;
-    this.massScale=league===0?0x140000:0x140000;
+    this.massScale=0x140000;
     this.xI=0x40000;
     this.damping=6553;
     this.gravity=0x190000;
