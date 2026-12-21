@@ -1,0 +1,14 @@
+{
+  "name": "Gravity Defied Classic",
+  "short_name": "Gravity Defied",
+  "description": "Browser port of the original Gravity Defied",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101010",
+  "theme_color": "#101010",
+  "icons": [
+    {"src": "../res/drawable-hdpi/gd.png", "sizes": "192x192", "type": "image/png"}
+  ]
+}
