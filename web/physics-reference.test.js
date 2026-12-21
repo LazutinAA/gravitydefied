@@ -182,3 +182,31 @@ for(const fixture of originalFixture120){
     }
   });
 }
+
+const originalFixture240=readFileSync(new URL("../reference/fixtures/physics-original-track-0-240.jsonl",import.meta.url),"utf8")
+  .trim().split("\n").map(line=>JSON.parse(line));
+for(const fixture of originalFixture240){
+  test("Java Physics + Loader reference: original MRG track 0, league "+fixture.league+", long run",()=>{
+    const bike=new MotorcyclePhysics(originalStartX*2,originalStartY*2,{league:fixture.league});
+    let completed=0;
+    for(let i=0;i<240;i++){
+      const phase=Math.floor(240/3);
+      const input=i<phase?{gas:true}:i<phase*2?{right:true}:{brake:true,left:true};
+      bike.stepAdaptive(1/50,input,originalTrack);
+      completed++;
+      if(bike.crashed||bike.broken)break;
+    }
+    assert.equal(completed,fixture.ticks,"reference tick count");
+    assert.equal(bike.crashed,fixture.result===5,"head collision result");
+    assert.equal(bike.broken,fixture.result===3,"broken-frame result");
+    for(let i=0;i<6;i++){
+      const actual=bike.nodes[i],expected=fixture.nodes[i];
+      assert.equal(actual.rawX,expected.x,"node "+i+" x");
+      assert.equal(actual.rawY,expected.y,"node "+i+" y");
+      assert.equal(actual.vx,expected.vx,"node "+i+" vx");
+      assert.equal(actual.vy,expected.vy,"node "+i+" vy");
+      assert.equal(actual.angleFixed,expected.angle,"node "+i+" angle");
+      assert.equal(actual.spin,expected.spin,"node "+i+" spin");
+    }
+  });
+}
