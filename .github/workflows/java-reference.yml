@@ -13,7 +13,7 @@ jobs:
         with:
           node-version: "20"
       - name: Extract the first original MRG track
-        run: node reference/extract-original-track.js > /tmp/original-track-0.csv && diff -u reference/fixtures/original-track-0.csv /tmp/original-track-0.csv
+        run: node reference/extract-original-track.js --check
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
