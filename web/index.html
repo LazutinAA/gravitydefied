@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#101010">
+  <title>Gravity Defied — Web</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar"><span class="brand">GRAVITY <b>DEFIED</b></span><span class="edition">WEB PORT</span></header>
+    <section class="screen">
+      <canvas id="game" aria-label="Игровое поле Gravity Defied"></canvas>
+      <div class="hud"><span id="status">ГОТОВ</span><span id="timer">00:00.00</span></div>
+      <div class="overlay" id="menu">
+        <div class="logo">GRAVITY<br><strong>DEFIED</strong></div>
+        <p>CLASSIC TRIAL EXPERIENCE</p>
+        <button id="start">НАЧАТЬ ИГРУ</button>
+        <small>ПРОТОТИП БРАУЗЕРНОГО ПОРТА</small>
+      </div>
+      <div class="finish hidden" id="finish"><b>АВАРИЯ</b><button id="restart">ПОВТОРИТЬ</button><button id="back">В МЕНЮ</button></div>
+    </section>
+    <footer class="controls">
+      <div class="pad">
+        <button data-key="left" aria-label="Наклон назад">◀</button>
+        <button data-key="right" aria-label="Наклон вперёд">▶</button>
+      </div>
+      <div class="pad">
+        <button data-key="brake" aria-label="Тормоз">ТОРМОЗ</button>
+        <button data-key="gas" aria-label="Газ">ГАЗ</button>
+      </div>
+    </footer>
+    <p class="hint">Клавиатура: ← → — наклон, ↑ — газ, ↓ — тормоз, R — рестарт, Esc — меню.</p>
+  </main>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
