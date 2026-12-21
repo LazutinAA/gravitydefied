@@ -269,8 +269,11 @@ export class MotorcyclePhysics {
     for(let sub=0;sub<2;sub++){
       this.contactBody=-1;
       this._advance(subTick);
-      const collision=this._collide(this.previous,groundAt);
-      if(collision===0||collision===1)this._resolve(this.previous);
+      let collision=this._collide(this.previous,groundAt),passes=0;
+      while((collision===0||collision===1)&&passes++<4&&!this.crashed){
+        this._resolve(this.previous);
+        collision=this._collide(this.previous,groundAt);
+      }
       this.index=this.previous;this.previous=this.index===0?1:0;
     }
     this.snapshot();
