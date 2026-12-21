@@ -45,4 +45,7 @@ function groundAt(rawX,rawY,radius,kind,vx,vy){
  if(near)return {type:1,nx:(sumX/near)|0,ny:(sumY/near)|0};
  return {type:2,nx:0,ny:0};
 }
-\nif ("serviceWorker" in navigator && location.protocol.startsWith("http")) {\n  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));\n}\n
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
+}
