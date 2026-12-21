@@ -96,20 +96,23 @@ export class MotorcyclePhysics {
     let dx=I(A.x-B.x),dy=I(A.y-B.y),d=len(dx,dy);
     if(abs(d)<3)return;
     dx=div(dx,d);dy=div(dy,d);
-    const anchorLen=anchor[1],anchorX=anchor[0];
-    const stretch=I(d-anchorLen);
-    let impulse=mul(stretch,anchor[2]);
+    const stretch=I(d-anchor[1]);
+    let fx=mul(dx,mul(stretch,anchor[0]));
+    let fy=mul(dy,mul(stretch,anchor[0]));
     const dvx=I(A.ex-B.ex),dvy=I(A.dy-B.dy);
-    const along=mul(dx,dvx)+mul(dy,dvy);
-    impulse=I(impulse+mul(along,anchor[2]));
-    let fx=mul(dx,impulse),fy=mul(dy,impulse);
+    const damping=mul(I(mul(dx,dvx)+mul(dy,dvy)),anchor[2]);
+    fx=I(fx+mul(dx,damping));fy=I(fy+mul(dy,damping));
     fx=mul(fx,scale);fy=mul(fy,scale);
     A.ax=I(A.ax-fx);A.ay=I(A.ay-fy);B.ax=I(B.ax+fx);B.ay=I(B.ay+fy);
   }
   _forces(slot){
-    for(const b of this.bodies){const n=b.nodes[slot];n.ax=0;n.ay=-div(this.gravity,b.invMass||F);n.fx=0;n.fy=0;}
-    for(const [a,anchor,b,scale] of LINKS)this._constraint(a,this.anchors[anchor],b,slot,scale);
-    const n2=this._state(2,slot);n2.spin=I(n2.spin);
+    for(const b of this.bodies){const n=b.nodes[slot];n.ax=0;n.ay=I(-div(this.gravity,b.invMass||F));n.fx=0;n.fy=0;}
+    const pairs=[[0,1,2,F],[0,0,1,F],[2,6,4,0x20000],[1,5,3,0x20000],[0,2,3,F],[0,3,4,F],[3,4,4,F],[5,8,3,F],[5,7,4,F],[5,9,0,F]];
+    for(const [a,k,b,scale] of pairs)this._constraint(a,this.anchors[k],b,slot,scale);
+    const wheel=this._state(2,slot);
+    wheel.fx=mul(wheel.fx,0x10000-this.damping);
+    if(wheel.spin>this.bodyParams.limit)wheel.spin=this.bodyParams.limit;
+    if(wheel.spin< -this.bodyParams.limit)wheel.spin=-this.bodyParams.limit;
   }
   _integrate(from,to,dt){
     for(let i=0;i<6;i++){
