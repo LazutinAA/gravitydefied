@@ -61,7 +61,7 @@ export class MotorcyclePhysics {
     // The six k bodies and six state slots per body match Physics.m_Hak/m_ifan.
     this.bodies=Array.from({length:6},makeBody);
     this.index=0;this.previous=1;this.backup=5;this.contactBody=-1;
-    this.crashed=false;this.broken=false;this.finished=false;this.time=0;this.speed=0;
+    this.crashed=false;this.broken=false;this.headContact=false;this.frontWheelBad=false;this.finished=false;this.time=0;this.speed=0;
     this.gravity=0x190000;this.airborne=false;this.tilt=F/2;this.cI=0;this.kI=0;
     this.flags={left:false,right:false,gas:false,brake:false};
     const setup=[
@@ -255,6 +255,7 @@ export class MotorcyclePhysics {
       if(i===0){n.x=I(n.x-offsetX);n.y=I(n.y-offsetY);}
       if(!q||q.type===2)continue;
       this.normalX=q.nx|0;this.normalY=q.ny|0;this.contactBody=i;
+      if(i===5)this.headContact=true;
       if(i===1)this.frontWheelBad=true;
       if(q.type===1){result=1;continue;}
       result=0;break;
@@ -304,6 +305,7 @@ export class MotorcyclePhysics {
       this.index=this.previous;this.previous=this.index===0?1:0;
     }
     this.snapshot();
+    if(this.headContact)this.crashed=true;
     const left=this._state(1,this.backup),right=this._state(2,this.backup);
     const wheelDx=I(left.x-right.x),wheelDy=I(left.y-right.y);
     const wheelDistance=I(mul(wheelDx,wheelDx)+mul(wheelDy,wheelDy));
