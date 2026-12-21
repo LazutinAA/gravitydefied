@@ -54,7 +54,7 @@ export class MotorcyclePhysics {
     for(let i=0;i<6;i++){
       const [kind,diam,dx,dy,extra]=setup[i],b=this.bodies[i];
       b.radius=RADII[kind];b.kind=kind;b.mass=RADII[kind];b.extra=extra;
-      const invMass=div(div(0x1000000000000,diam),1);
+      const invMass=I(Math.floor((0x1000000000000/diam)/65536));
       b.invMass=mul(invMass,this.massScale);
       for(const slot of [0,5]){
         const n=b.nodes[slot];n.x=I((startX|0)+dx);n.y=I((startY|0)+dy);
