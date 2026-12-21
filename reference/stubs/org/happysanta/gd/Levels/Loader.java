@@ -2,6 +2,10 @@ package org.happysanta.gd.Levels;
 import org.happysanta.gd.Game.GameView;
 import org.happysanta.gd.Game.Physics;
 import org.happysanta.gd.Menu.SimpleMenuElement;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.ArrayList;
 
 public class Loader {
  public static final class Level {
@@ -49,6 +53,16 @@ public class Loader {
  public static Loader curve(int rawX,int rawY){
   int[][] points={{0x80000,0x150000},{0x100000,0x148000},{0x180000,0x138000},{0x200000,0x130000},{0x280000,0x138000},{0x300000,0x148000}};
   return new Loader(rawX>>1,rawY>>1,0x280000,points);
+ }
+ public static Loader original(){
+  try(BufferedReader reader=new BufferedReader(new FileReader("reference/fixtures/original-track-0.csv"))){
+   String[] header=reader.readLine().split(",");
+   int sx=Integer.parseInt(header[0]),sy=Integer.parseInt(header[1]),fx=Integer.parseInt(header[2]);
+   ArrayList<int[]> values=new ArrayList<>();
+   String line;
+   while((line=reader.readLine())!=null){String[] pair=line.split(",");values.add(new int[]{Integer.parseInt(pair[0]),Integer.parseInt(pair[1])});}
+   return new Loader(sx,sy,fx,values.toArray(new int[0][]));
+  }catch(IOException error){throw new RuntimeException(error);}
  }
  public int _newvI(){return levels.pointsCount==0?rawStartX:levels.startX<<1;}
  public int _avI(){return levels.pointsCount==0?rawStartY:levels.startY<<1;}
