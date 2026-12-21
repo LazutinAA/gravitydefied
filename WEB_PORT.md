@@ -9,13 +9,13 @@ The browser implementation lives in `web/` and uses the original repository asse
 - Original point packing/filtering and start/finish marker selection.
 - Fixed-point 16.16 helpers with Java-style signed 32-bit conversion and the original `Physics._doIII()` length approximation.
 - Motorcycle state storage follows the original `Physics.m_Hak[6]` / `k.m_ifan[6]` layout: six body elements, each with six state slots.
-- Fixed-point body initialization, per-league motor/steering/braking parameters and original suspension spring/damping constants, structural constraint anchors, two-buffer integration, throttle/brake/lean controls, rear-wheel torque, terrain closest-point classification, a first collision impulse-response port and original wheelbase break thresholds.
+- Fixed-point body initialization, per-league motor/steering/braking parameters and original suspension spring/damping constants, structural constraint anchors, two-buffer integration, throttle/brake/lean controls, rear-wheel torque, Loader-range terrain closest-point classification, summed near-contact normals and a first collision impulse-response port and original wheelbase break thresholds.
 - Fixed 20 ms (50 Hz) simulation tick with an adaptive fixed-point collision/substep state machine: subdivides hard contacts, iterates near-contact impulses and handles frame break thresholds.
 - Original rider/frame anchor geometry, articulated pose interpolation, rotating wheel spokes, animated start/finish flags, perspective track projection, dynamic track shadow, smoothed camera and progress bar.
 - Original three-place, per-track/per-league high score tables with three-character player initials, tie ordering, time cap and migration of earlier browser best times; track/league unlock progression and next-track advancement.
 - Import of original-format custom MRG packs and a way to switch back to the original archive.
 - Installable/offline PWA shell with a root-scope service worker caching the original track and sprite assets.
-- GitHub Actions syntax checks and Node tests for the original MRG archive, progression, PWA cache, physics controls and all 30 tracks.
+- GitHub Actions syntax checks and Node tests for the original MRG archive, progression, PWA cache, records/settings, all 30 tracks, per-league chassis constants, body initialization and terrain collision classifications.
 
 ## Remaining work before calling it a faithful full port
 
