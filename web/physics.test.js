@@ -156,7 +156,7 @@ test("six original body elements initialize at Java Physics coordinates and mass
   const sx=0x200000,sy=0x310000,bike=new MotorcyclePhysics(sx,sy,{league:1});
   const offsets=[[0,0],[0x38000,0],[-0x38000,0],[0x20000,0x30000],[-0x20000,0x30000],[0,0x50000]];
   const diameters=[0x58000,0x18000,0x58000,0x38000,0x38000,0x48000];
-  const radii=[0x1c000,0x10000,0x10000,0x10000,0x10000,0x8000];
+  const radii=[0x10000,0x1c000,0x1c000,0x10000,0x10000,0x8000];
   for(let i=0;i<6;i++){
     const n=bike.bodies[i].nodes[0];
     assert.equal(n.x,sx+offsets[i][0],"body "+i+" x");
