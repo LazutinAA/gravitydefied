@@ -4,6 +4,7 @@ import { fpMul, fpDiv, fpLength, fpSin, fpCos } from "./fpmath.js";
 import { createProgress, isGroupUnlocked, isLeagueUnlocked, isTrackUnlocked, completeOriginalTrack } from "./progress.js";
 import { insertHighScore, formatCentiseconds, normalizePlayerName, migrateLegacyRecords } from "./records.js";
 import { normalizeSettings } from "./settings.js";
+import { normalizeSelection } from "./selection.js";
 const canvas=document.querySelector("#game"),ctx=canvas.getContext("2d",{alpha:false});
 const menu=document.querySelector("#menu"),finish=document.querySelector("#finish"),pauseEl=document.querySelector("#pause");
 const statusEl=document.querySelector("#status"),timerEl=document.querySelector("#timer");
@@ -22,6 +23,9 @@ const recordKey="gravity-defied-records-v2";
 const progressKey="gravity-defied-progress-v1";
 const settingsKey="gravity-defied-settings-v1";
 const playerNameKey="gravity-defied-player-name-v1";
+const selectionKey="gravity-defied-selection-v1";
+let savedSelection={group:0,track:0,league:0};
+try{savedSelection=normalizeSelection(JSON.parse(localStorage.getItem(selectionKey)||"{}"),progressState)}catch{}
 function readProgress(){try{return createProgress(JSON.parse(localStorage.getItem(progressKey)||"{}"))}catch{return createProgress()}}
 progressState=readProgress();
 try{playerNameEl.value=normalizePlayerName(localStorage.getItem(playerNameKey)||playerNameEl.value)}catch{}
@@ -69,6 +73,7 @@ function saveHighScore(){
  if(inserted){table[league]=next;records[key]=table;try{localStorage.setItem(recordKey,JSON.stringify(records))}catch{}}
  showBest();return inserted;
 }
+function saveSelection(){if(packId!=="original")return;savedSelection=normalizeSelection({group:+categoryEl.value,track:+levelEl.value,league:+leagueEl.value},progressState);try{localStorage.setItem(selectionKey,JSON.stringify(savedSelection))}catch{}}
 function groups(){return archive?.groups||[]}
 function fillTracks(){
  const group=+categoryEl.value,tracks=groups()[group]||[],custom=packId!=="original";
@@ -320,8 +325,8 @@ packFile.addEventListener("change",async()=>{
 });nextBtn.addEventListener("click",()=>{if(!nextTarget)return;const target=nextTarget;categoryEl.value=String(target.group);fillTracks();levelEl.value=String(target.track);setTrack(selected());reset()});
 document.querySelector("#restart").addEventListener("click",reset);
 document.querySelector("#back").addEventListener("click",()=>{if(restartTimer)clearTimeout(restartTimer);restartTimer=0;running=false;menu.classList.remove("hidden");finish.classList.add("hidden")});
-categoryEl.addEventListener("change",()=>{fillTracks();setTrack(selected())});levelEl.addEventListener("change",()=>setTrack(selected()));leagueEl.addEventListener("change",()=>setTrack(selected()));
-(async()=>{try{statusEl.textContent="ЗАГРУЗКА УРОВНЕЙ…";archive=await loadMrg("../assets/levels.mrg");originalArchive=archive;categoryEl.replaceChildren();["Лёгкие","Средние","Сложные"].forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;categoryEl.append(o)});applyProgress();setTrack(selected());document.querySelector("#pack-info").textContent=archive.groups.reduce((n,g)=>n+g.length,0)+" ОРИГИНАЛЬНЫХ ТРАСС ИЗ MRG"}catch(e){statusEl.textContent="ОШИБКА";document.querySelector(".overlay p").textContent=e.message;console.error(e)}})();
+categoryEl.addEventListener("change",()=>{fillTracks();setTrack(selected());saveSelection()});levelEl.addEventListener("change",()=>{setTrack(selected());saveSelection()});leagueEl.addEventListener("change",()=>{setTrack(selected());saveSelection()});
+(async()=>{try{statusEl.textContent="ЗАГРУЗКА УРОВНЕЙ…";archive=await loadMrg("../assets/levels.mrg");originalArchive=archive;categoryEl.replaceChildren();["Лёгкие","Средние","Сложные"].forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;categoryEl.append(o)});applyProgress();categoryEl.value=String(savedSelection.group);fillTracks();levelEl.value=String(savedSelection.track);leagueEl.value=String(savedSelection.league);setTrack(selected());document.querySelector("#pack-info").textContent=archive.groups.reduce((n,g)=>n+g.length,0)+" ОРИГИНАЛЬНЫХ ТРАСС ИЗ MRG"}catch(e){statusEl.textContent="ОШИБКА";document.querySelector(".overlay p").textContent=e.message;console.error(e)}})();
 new ResizeObserver(resize).observe(canvas);resize();
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
