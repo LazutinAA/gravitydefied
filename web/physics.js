@@ -56,7 +56,7 @@ export class MotorcyclePhysics {
     // The six k bodies and six state slots per body match Physics.m_Hak/m_ifan.
     this.bodies=Array.from({length:6},makeBody);
     this.index=0;this.previous=1;this.backup=5;this.contactBody=-1;
-    this.crashed=false;this.finished=false;this.time=0;this.speed=0;
+    this.crashed=false;this.broken=false;this.finished=false;this.time=0;this.speed=0;
     this.gravity=0x190000;this.airborne=false;this.tilt=F/2;this.cI=0;this.kI=0;
     this.flags={left:false,right:false,gas:false,brake:false};
     const setup=[
@@ -140,6 +140,7 @@ export class MotorcyclePhysics {
     A.ax=I(A.ax-fx);A.ay=I(A.ay-fy);B.ax=I(B.ax+fx);B.ay=I(B.ay+fy);
   }
   _qvV(){
+    if(this.broken)return;
     if(this.input.gas&&this.cI>=-this.QI)this.cI=I(this.cI-this.charI);
     if(this.input.brake){
       this.cI=0;
@@ -192,7 +193,7 @@ export class MotorcyclePhysics {
       const n=body.nodes[slot];n.ax=0;n.ay=I(-div(this.gravity,body.invMass||F));n.fx=0;
     }
     const pairs=[[0,1,2,F],[0,0,1,F],[2,6,4,0x20000],[1,5,3,0x20000],[0,2,3,F],[0,3,4,F],[3,4,4,F],[5,8,3,F],[5,7,4,F],[5,9,0,F]];
-    for(const [a,k,b,scale] of pairs)this._constraint(a,this.anchors[k],b,slot,scale);
+    for(let i=0;i<pairs.length;i++){if(this.broken&&i<4)continue;const [a,k,b,scale]=pairs[i];this._constraint(a,this.anchors[k],b,slot,scale);}
     const wheel=this._state(2,slot);
     this.cI=mul(this.cI,0x10000-this.damping);
     wheel.fx=this.cI;
@@ -289,7 +290,7 @@ export class MotorcyclePhysics {
     }
   }
   step(dt,input,groundAt){
-    if(this.crashed||this.finished)return;
+    if(this.crashed||this.broken||this.finished)return;
     this.setInput(input);this.time+=dt;this._qvV();
     this.frontWheelBad=false;
     const subTick=655;
@@ -305,7 +306,10 @@ export class MotorcyclePhysics {
     }
     this.snapshot();
     const left=this._state(1,this.backup),right=this._state(2,this.backup);
+    const wheelDx=I(left.x-right.x),wheelDy=I(left.y-right.y);
+    const wheelDistance=I(mul(wheelDx,wheelDx)+mul(wheelDy,wheelDy));
+    if(wheelDistance<0xf0000||wheelDistance>0x460000)this.broken=true;
     this.speed=(left.ex+right.ex)*4/65535;
-    return {x:this.center.x,y:this.center.y,angle:this.angle,speed:this.speed,crashed:this.crashed};
+    return {x:this.center.x,y:this.center.y,angle:this.angle,speed:this.speed,crashed:this.crashed,broken:this.broken};
   }
 }
