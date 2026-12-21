@@ -31,3 +31,11 @@ test("browser module imports are all present in the offline precache",()=>{
   for(const path of imports)assert.ok(entries.includes(path),`missing imported module from precache: ${path}`);
   assert.equal(new Set(entries).size,entries.length,"precache entries must be unique");
 });
+
+test("every game DOM selector has a matching element in the browser page",()=>{
+  const game=readFileSync(new URL("./game.js",import.meta.url),"utf8");
+  const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  const ids=new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map(m=>m[1]));
+  const selectors=[...game.matchAll(/querySelector\\("#([^"]+)"\\)/g)].map(m=>m[1]);
+  for(const id of selectors)assert.ok(ids.has(id),`missing game DOM element: #${id}`);
+});
