@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { parseMrgHeader, parseMrgTrack } from "./levels.js";
 import { fpMul, fpDiv, fpSin, FP_ONE } from "./fpmath.js";
@@ -31,6 +32,17 @@ test("parses delta and escape-coded track points", () => {
   const track = parseMrgTrack(buffer, groups[0][0].pointer);
   assert.deepEqual(track.points.map(p => p.map(v => v >> 13)), [[0,0],[5,2],[30,40]]);
   assert.equal(track.startX, 10);
+});
+test("reads every original level from assets/levels.mrg", () => {
+  const raw = readFileSync(new URL("../assets/levels.mrg", import.meta.url));
+  const buffer = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
+  const header = parseMrgHeader(buffer);
+  assert.deepEqual(header.groups.map(g => g.length), [10, 10, 10]);
+  for (const group of header.groups) for (const meta of group) {
+    const track = parseMrgTrack(buffer, meta.pointer);
+    assert.ok(track.points.length >= 2, meta.name);
+    assert.equal(track.points.length, track.points.length);
+  }
 });
 test("fixed point arithmetic retains 16.16 scale", () => {
   assert.equal(fpMul(FP_ONE * 2, FP_ONE * 3), FP_ONE * 6);
