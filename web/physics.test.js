@@ -11,7 +11,7 @@ test("original body topology remains finite with fixed-point integration", () =>
   assert.equal(bike.bodies.length, 6);
   assert.ok(bike.bodies.every(body => body.nodes.length === 6));
   for (let i = 0; i < 240; i++) {
-    bike.step(1 / 60, {}, noTrack);
+    bike.stepAdaptive(1 / 60, {}, noTrack);
     const wheelbase = Math.hypot(
       bike.nodes[1].x - bike.nodes[2].x,
       bike.nodes[1].y - bike.nodes[2].y
@@ -23,15 +23,15 @@ test("original body topology remains finite with fixed-point integration", () =>
 
 test("throttle drives rear-wheel angular velocity", () => {
   const bike = new MotorcyclePhysics(0, 0x300000);
-  for (let i = 0; i < 120; i++) bike.step(1 / 60, { gas: true }, noTrack);
+  for (let i = 0; i < 120; i++) bike.stepAdaptive(1 / 60, { gas: true }, noTrack);
   assert.notEqual(bike.bodies[2].nodes[5].spin, 0);
   assert.ok(Number.isFinite(bike.angle));
 });
 
 test("brake clears motor torque", () => {
   const bike = new MotorcyclePhysics(0, 0x300000);
-  for (let i = 0; i < 20; i++) bike.step(1 / 60, { gas: true }, noTrack);
-  bike.step(1 / 60, { brake: true }, noTrack);
+  for (let i = 0; i < 20; i++) bike.stepAdaptive(1 / 60, { gas: true }, noTrack);
+  bike.stepAdaptive(1 / 60, { brake: true }, noTrack);
   assert.equal(bike.cI, 0);
 });
 
@@ -50,7 +50,7 @@ function flatGround(x,rawY,radius,kind,vx,vy){
 test("terrain contacts keep the fixed-point state finite", () => {
   const bike = new MotorcyclePhysics(0, 0x300000);
   for (let i = 0; i < 600 && !bike.crashed && !bike.broken; i++) {
-    bike.step(1 / 60, {}, flatGround);
+    bike.stepAdaptive(1 / 60, {}, flatGround);
     for (const body of bike.bodies) {
       const n = body.nodes[5];
       assert.ok(Number.isFinite(n.x) && Number.isFinite(n.y));
@@ -84,7 +84,7 @@ test("all 30 original tracks accept fixed-point collision simulation", () => {
 test("rear-wheel torque transfers into forward motion on flat ground", () => {
   const bike=new MotorcyclePhysics(0,0x300000);
   const initial=bike.center.x;
-  for(let i=0;i<180&&!bike.crashed&&!bike.broken;i++)bike.step(1/60,{gas:true},flatGround);
+  for(let i=0;i<180&&!bike.crashed&&!bike.broken;i++)bike.stepAdaptive(1/60,{gas:true},flatGround);
   assert.ok(bike.center.x>initial,JSON.stringify({initial,current:bike.center,crashed:bike.crashed}));
 });
 
@@ -93,7 +93,7 @@ test("all four original physics leagues initialize independently", () => {
     const bike = new MotorcyclePhysics(0, 0x300000, { league });
     assert.equal(bike.league, league);
     for (let i = 0; i < 60 && !bike.crashed && !bike.broken; i++) {
-      bike.step(1 / 50, { gas: i < 20, right: i >= 20 && i < 40, brake: i >= 40 }, noTrack);
+      bike.stepAdaptive(1 / 50, { gas: i < 20, right: i >= 20 && i < 40, brake: i >= 40 }, noTrack);
     }
     for (const body of bike.bodies) {
       const n = body.nodes[5];
@@ -130,4 +130,12 @@ test("adaptive solver remains finite in flight and on flat terrain", () => {
       }
     }
   }
+});
+
+test("adaptive collision solver advances the exact 1310 fixed-point tick", () => {
+  const bike = new MotorcyclePhysics(0, 0x300000);
+  const initial = bike.time;
+  bike.stepAdaptive(1/50, {}, noTrack);
+  assert.equal(bike.time, initial + 1/50);
+  assert.ok(Number.isFinite(bike.center.x) && Number.isFinite(bike.center.y));
 });
