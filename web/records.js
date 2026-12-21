@@ -23,3 +23,18 @@ export function formatCentiseconds(value) {
   return String(Math.floor(seconds / 60)).padStart(2,"0") + ":" +
     String(seconds % 60).padStart(2,"0") + "." + String(n % 100).padStart(2,"0");
 }
+
+export function migrateLegacyRecords(legacy = {}) {
+  const migrated = {};
+  for (const [oldKey, seconds] of Object.entries(legacy || {})) {
+    const parts = oldKey.split(":");
+    if (parts.length < 4 || !Number.isFinite(seconds)) continue;
+    const league = parts.pop();
+    const trackKey = parts.join(":");
+    (migrated[trackKey] ??= {})[league] = [{
+      name: DEFAULT_PLAYER_NAME,
+      time: Math.max(1, Math.min(MAX_TIME_CENTISECONDS, Math.round(seconds * 100)))
+    }];
+  }
+  return migrated;
+}
