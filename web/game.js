@@ -8,6 +8,7 @@ const menu=document.querySelector("#menu"),finish=document.querySelector("#finis
 const statusEl=document.querySelector("#status"),timerEl=document.querySelector("#timer");
 const categoryEl=document.querySelector("#category"),levelEl=document.querySelector("#level"),leagueEl=document.querySelector("#league"),bestEl=document.querySelector("#best-record"),playerNameEl=document.querySelector("#player-name"),scoreboardEl=document.querySelector("#scoreboard");
 const importBtn=document.querySelector("#import-pack"),originalBtn=document.querySelector("#original-pack"),packFile=document.querySelector("#pack-file"),nextBtn=document.querySelector("#next");
+const settingInputs={perspective:document.querySelector("#setting-perspective"),shadows:document.querySelector("#setting-shadows"),driverSprite:document.querySelector("#setting-driver"),bikeSprite:document.querySelector("#setting-bike"),lookAhead:document.querySelector("#setting-lookahead"),vibrate:document.querySelector("#setting-vibrate")};
 const W=480,H=640,DT=1/50,keys={left:false,right:false,gas:false,brake:false};
 let archive,originalArchive=null,track,bike,trackCollision=null,shadowAlpha=0,packId="original",running=false,restartTimer=0,progressState=null,nextTarget=null,elapsed=0,acc=0,last=0,raf=0,cameraX=0,cameraY=0;
 // Physics initializes body coordinates as startX << 1; GameView renders them in 1/16384 units.
@@ -17,10 +18,18 @@ for(const name of ["s_wheel1","s_wheel2","s_bluearm","s_bluebody","s_blueleg","s
  const img=new Image();img.src="../res/drawable-hdpi/"+name+".png";img.onload=draw;sprites[name]=img;
 }
 const recordKey="gravity-defied-records-v2";
-const progressKey="gravity-defied-progress-v1";
+const progressKey="gravity-defied-progress-v1";\nconst settingsKey="gravity-defied-settings-v1";
 function readProgress(){try{return createProgress(JSON.parse(localStorage.getItem(progressKey)||"{}"))}catch{return createProgress()}}
-progressState=readProgress();
+progressState=readProgress();\nlet settingsState=(()=>{try{return normalizeSettings(JSON.parse(localStorage.getItem(settingsKey)||"{}"))}catch{return normalizeSettings()}})();
 
+function applySettingsUI(){
+ for(const [key,input] of Object.entries(settingInputs))if(input)input.checked=!!settingsState[key];
+}
+function saveSettings(){
+ settingsState=normalizeSettings(Object.fromEntries(Object.entries(settingInputs).map(([key,input])=>[key,!!input?.checked])));
+ try{localStorage.setItem(settingsKey,JSON.stringify(settingsState))}catch{}
+ draw();
+}
 function readRecords(){
  try{
   const saved=JSON.parse(localStorage.getItem(recordKey)||"null");
