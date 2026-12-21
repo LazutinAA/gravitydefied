@@ -48,7 +48,12 @@ export class MotorcyclePhysics {
       league===2?{gravity:0x140000,limit:0x47e0000,stiff:32768,friction:39321}:
       league===3?{gravity:0x160000,limit:0x4b00000,stiff:32768,friction:65536}:
       {gravity:0x110000,limit:0x3e80000,stiff:32768,friction:26214};
-    this.gravity=0x190000;\n    this.PI=league===3?0x160000:league===2?0x140000:0x110000;\n    this.QI=league===3?0x4b00000:league===2?0x47e0000:league===0?0x3200000:0x3e80000;\n    this.charI=league===3?0x360000:league===2?0x350000:0x320000;\n    this.AI=league===3?0x10000:league===2?39321:league===0?32768:26214;\n    this.longI=0x50000;
+    this.gravity=0x190000;
+    this.PI=league===3?0x160000:league===2?0x140000:0x110000;
+    this.QI=league===3?0x4b00000:league===2?0x47e0000:league===0?0x3200000:0x3e80000;
+    this.charI=league===3?0x360000:league===2?0x350000:0x320000;
+    this.AI=league===3?0x10000:league===2?39321:league===0?32768:26214;
+    this.longI=0x50000;
     this.constraintStrength=0x10000;
     this.suspension=0x50000;
     for(let i=0;i<6;i++){
