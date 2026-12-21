@@ -179,7 +179,7 @@ export class MotorcyclePhysics {
     }
     const vertical=(this._state(2,slot).y-this._state(0,slot).y)<0?-1:1;
     const velocity=(this._state(2,slot).ex-this._state(0,slot).ex)<0?-1:1;
-    this.angularVelocitySign=vertical*velocity>0?max:-max;
+    this.kI=vertical*velocity>0?max:-max;\n    this.angularVelocitySign=this.kI;
   }
   _integrateVelocity(from,to,dt){
     for(const body of this.bodies){
