@@ -19,7 +19,8 @@ public final class ReferenceMain {
    physics._voidvV();
    if(result==3||result==5)break;
   }
-  System.out.print("{\"league\":"+league+",\"ticks\":"+ticks+",\"result\":"+result+",\"nodes\":[");
+  var field=Physics.class.getDeclaredField("m_vaI");field.setAccessible(true);int slot=field.getInt(physics);
+  System.out.print("{\"league\":"+league+",\"ticks\":"+ticks+",\"result\":"+result+",\"slot\":"+slot+",\"nodes\":[");
   for(int i=0;i<6;i++){
    if(i>0)System.out.print(",");
    var n=physics.m_Hak[i].m_ifan[slot];
