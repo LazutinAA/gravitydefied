@@ -146,7 +146,7 @@ export class MotorcyclePhysics {
     for(let i=0;i<6;i++){
       if(i===3||i===4)continue;
       const n=this._state(i,slot),r=this.bodies[i].radius;
-      const q=groundAt(n.x,n.y,r,this.bodies[i].kind);
+      const q=groundAt(n.x,n.y,r,this.bodies[i].kind,n.ex,n.dy);
       if(!q||q.type===2)continue;
       this.normalX=q.nx|0;this.normalY=q.ny|0;
       if(i===5)this.crashed=true;
