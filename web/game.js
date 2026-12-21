@@ -203,5 +203,5 @@ categoryEl.addEventListener("change",()=>{fillTracks();setTrack(selected())});le
 new ResizeObserver(resize).observe(canvas);resize();
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("../service-worker.js").catch(() => {}));
 }
