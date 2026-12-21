@@ -182,9 +182,6 @@ function drawBike(){
   const w=im.naturalWidth/1.5,h=im.naturalHeight/1.5,q=world(x,y);
   ctx.save();ctx.translate(q.x,q.y);ctx.rotate(angle);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();
  };
- const dot=(x,y,r,color)=>{
-  const q=world(x,y);ctx.fillStyle=color;ctx.beginPath();ctx.arc(q.x,q.y,r,0,Math.PI*2);ctx.fill();
- };
  const ring=(x,y,r,color)=>{
   const q=world(x,y);ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();ctx.arc(q.x,q.y,r,0,Math.PI*2);ctx.stroke();
  };
