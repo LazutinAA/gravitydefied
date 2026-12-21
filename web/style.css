@@ -12,3 +12,9 @@
 #scoreboard:empty{display:none}
 #scoreboard li{white-space:pre}
 .overlay #pack-info{margin-top:12px}
+
+#settings{width:100%;margin-top:8px;text-align:left;font-size:10px;color:#ddd}
+#settings summary{cursor:pointer;text-align:center;color:#e7d84b;padding:8px}
+.setting-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 10px}
+.setting-grid label{display:flex;align-items:center;gap:6px}
+.setting-grid input{accent-color:#d8b52d}
