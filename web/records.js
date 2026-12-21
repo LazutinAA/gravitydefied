@@ -11,9 +11,9 @@ export function insertHighScore(entries, name, centiseconds) {
   const next = Array.isArray(entries) ? entries
     .filter(x => x && Number.isFinite(x.time) && x.time > 0 && typeof x.name === "string")
     .map(x => ({ name: normalizePlayerName(x.name), time: Math.min(MAX_TIME_CENTISECONDS, Math.floor(x.time)) })) : [];
-  if (next.some(x => x.time === time)) return next.sort((a,b) => a.time-b.time).slice(0,3);
-  next.push({ name: normalizePlayerName(name), time });
-  next.sort((a,b) => a.time-b.time);
+  const index = next.findIndex(x => x.time > time);
+  if (index < 0) next.push({ name: normalizePlayerName(name), time });
+  else next.splice(index, 0, { name: normalizePlayerName(name), time });
   return next.slice(0,3);
 }
 
