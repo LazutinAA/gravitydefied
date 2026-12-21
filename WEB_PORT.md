@@ -8,6 +8,7 @@ The browser implementation is under `web/`.
 - Keyboard and multitouch controls, level selector and timer.
 - Original MRG archive header and track-record decoder (CP1251 names, big-endian offsets, delta and escape-coded points).
 - Original point packing/filtering semantics from `Level.unpackInt()` and `Level.addPoint()`.
+- Start/finish marker point selection copied from `Loader.load()`; start/finish world coordinates use the same 1/8192 scale implied by the Android camera transform.
 - Fixed 16.16 arithmetic primitives, including the original `Physics._doIII()` length approximation.
 - The checked-in `assets/levels.mrg` archive was parsed independently: 3 groups, 10 tracks each, all 30 records end at the expected byte offsets.
 
