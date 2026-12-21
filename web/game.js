@@ -2,10 +2,11 @@ import { loadMrg, parseMrgHeader, parseMrgTrack } from "./levels.js";
 import { MotorcyclePhysics, createTrackCollisionQuery } from "./physics.js";
 import { fpMul, fpDiv, fpLength, fpSin, fpCos } from "./fpmath.js";
 import { createProgress, isGroupUnlocked, isLeagueUnlocked, isTrackUnlocked, completeOriginalTrack } from "./progress.js";
+import { insertHighScore, formatCentiseconds, normalizePlayerName } from "./records.js";
 const canvas=document.querySelector("#game"),ctx=canvas.getContext("2d",{alpha:false});
 const menu=document.querySelector("#menu"),finish=document.querySelector("#finish");
 const statusEl=document.querySelector("#status"),timerEl=document.querySelector("#timer");
-const categoryEl=document.querySelector("#category"),levelEl=document.querySelector("#level"),leagueEl=document.querySelector("#league"),bestEl=document.querySelector("#best-record");
+const categoryEl=document.querySelector("#category"),levelEl=document.querySelector("#level"),leagueEl=document.querySelector("#league"),bestEl=document.querySelector("#best-record"),playerNameEl=document.querySelector("#player-name"),scoreboardEl=document.querySelector("#scoreboard");
 const importBtn=document.querySelector("#import-pack"),originalBtn=document.querySelector("#original-pack"),packFile=document.querySelector("#pack-file"),nextBtn=document.querySelector("#next");
 const W=480,H=640,DT=1/50,keys={left:false,right:false,gas:false,brake:false};
 let archive,originalArchive=null,track,bike,trackCollision=null,shadowAlpha=0,packId="original",running=false,restartTimer=0,progressState=null,nextTarget=null,elapsed=0,acc=0,last=0,raf=0,cameraX=0,cameraY=0;
@@ -15,15 +16,37 @@ const sprites={};
 for(const name of ["s_wheel1","s_wheel2","s_bluearm","s_bluebody","s_blueleg","s_engine","s_fender","s_helmet","s_steering","s_flag_start0","s_flag_start1","s_flag_start2","s_flag_finish0","s_flag_finish1","s_flag_finish2"]){
  const img=new Image();img.src="../res/drawable-hdpi/"+name+".png";img.onload=draw;sprites[name]=img;
 }
-const recordKey="gravity-defied-records-v1";
+const recordKey="gravity-defied-records-v2";
 const progressKey="gravity-defied-progress-v1";
 function readProgress(){try{return createProgress(JSON.parse(localStorage.getItem(progressKey)||"{}"))}catch{return createProgress()}}
 progressState=readProgress();
 
-function readRecords(){try{return JSON.parse(localStorage.getItem(recordKey)||"{}")}catch{return {}}}
-function formatTime(seconds){const cs=Math.floor(seconds*100)%100,whole=Math.floor(seconds);return String(Math.floor(whole/60)).padStart(2,"0")+":"+String(whole%60).padStart(2,"0")+"."+String(cs).padStart(2,"0")}
-function currentLevelKey(){return packId+":"+categoryEl.value+":"+levelEl.value+":"+leagueEl.value}
-function showBest(){const best=readRecords()[currentLevelKey()];if(bestEl)bestEl.textContent="ЛУЧШЕЕ ВРЕМЯ: "+(Number.isFinite(best)?formatTime(best):"—")}
+function readRecords(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(recordKey)||"null");
+  if(saved&&typeof saved==="object")return saved;
+  const legacy=JSON.parse(localStorage.getItem("gravity-defied-records-v1")||"{}"),migrated={};
+  for(const [oldKey,time] of Object.entries(legacy)){
+   const parts=oldKey.split(":");if(parts.length<4||!Number.isFinite(time))continue;
+   const league=parts.pop(),trackKey=parts.join(":");
+   (migrated[trackKey]??={})[league]=[{name:"AAA",time:Math.max(1,Math.round(time*100))}];
+  }
+  localStorage.setItem(recordKey,JSON.stringify(migrated));return migrated;
+ }catch{return {}}
+}
+function currentTrackKey(){return packId+":"+categoryEl.value+":"+levelEl.value}
+function showBest(){
+ const table=readRecords()[currentTrackKey()]||{},scores=table[String(leagueEl.value)]||[],best=scores[0];
+ if(bestEl)bestEl.textContent="ЛУЧШЕЕ ВРЕМЯ: "+(best?best.name+" "+formatCentiseconds(best.time):"—");
+ if(scoreboardEl){scoreboardEl.replaceChildren();scores.forEach((entry,i)=>{const li=document.createElement("li");li.textContent=(i+1)+". "+entry.name+"  "+formatCentiseconds(entry.time);scoreboardEl.append(li)})}
+}
+function saveHighScore(){
+ const records=readRecords(),key=currentTrackKey(),table=records[key]||{},league=String(leagueEl.value),old=table[league]||[];
+ const name=normalizePlayerName(playerNameEl?.value),time=Math.max(1,Math.round(elapsed*100));
+ const next=insertHighScore(old,name,time),inserted=next.some(x=>x.time===time&&x.name===name)&&!old.some(x=>x.time===time);
+ if(inserted){table[league]=next;records[key]=table;try{localStorage.setItem(recordKey,JSON.stringify(records))}catch{}}
+ showBest();return inserted;
+}
 function groups(){return archive?.groups||[]}
 function fillTracks(){
  const group=+categoryEl.value,tracks=groups()[group]||[],custom=packId!=="original";
@@ -53,7 +76,7 @@ function completeTrack(){
  }
  nextBtn.classList.toggle("hidden",!nextTarget);
 }
-function setTrack(t){if(restartTimer)clearTimeout(restartTimer);restartTimer=0;nextTarget=null;nextBtn.classList.add("hidden");track=t;if(!t)return;trackCollision=createTrackCollisionQuery(t.points);shadowAlpha=0;const x=I32(t.startX*2),y=I32(t.startY*2);bike=new MotorcyclePhysics(x,y,{league:Number(leagueEl.value)});elapsed=0;running=false;cameraX=bike.center.x-110;cameraY=bike.center.y;statusEl.textContent=t.name.toUpperCase();timerEl.textContent="00:00.00";showBest();menu.classList.remove("hidden");finish.classList.add("hidden");draw()}
+function setTrack(t){if(playerNameEl)playerNameEl.value=normalizePlayerName(playerNameEl.value);if(restartTimer)clearTimeout(restartTimer);restartTimer=0;nextTarget=null;nextBtn.classList.add("hidden");track=t;if(!t)return;trackCollision=createTrackCollisionQuery(t.points);shadowAlpha=0;const x=I32(t.startX*2),y=I32(t.startY*2);bike=new MotorcyclePhysics(x,y,{league:Number(leagueEl.value)});elapsed=0;running=false;cameraX=bike.center.x-110;cameraY=bike.center.y;statusEl.textContent=t.name.toUpperCase();timerEl.textContent="00:00.00";showBest();menu.classList.remove("hidden");finish.classList.add("hidden");draw()}
 const I32=n=>n|0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fpLen=fpLength;
@@ -219,8 +242,7 @@ function end(msg){
  running=false;statusEl.textContent=msg;finish.querySelector("b").textContent=msg;
  if(msg==="ФИНИШ!"){
   completeTrack();
-  const records=readRecords(),key=currentLevelKey(),old=records[key];
-  if(!Number.isFinite(old)||elapsed<old){records[key]=elapsed;try{localStorage.setItem(recordKey,JSON.stringify(records))}catch{};if(bestEl)bestEl.textContent="НОВЫЙ РЕКОРД: "+formatTime(elapsed)}
+  if(saveHighScore()&&bestEl)bestEl.textContent="РЕЗУЛЬТАТ В ТАБЛИЦЕ: "+formatCentiseconds(Math.round(elapsed*100));
  }
  finish.classList.remove("hidden");
  if(msg==="АВАРИЯ"){nextTarget=null;nextBtn.classList.add("hidden");
