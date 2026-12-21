@@ -1,29 +1,31 @@
 # Browser port status
 
-The browser implementation lives in `web/` and runs against the original repository assets.
+The browser implementation lives in `web/` and uses the original repository assets.
 
 ## Implemented
 
-- Responsive browser shell, keyboard and multitouch controls, level selection, timer, restart and finish/crash overlays.
+- Responsive browser shell, keyboard and multitouch controls, difficulty/track/league selection, timer, restart and finish/crash overlays.
 - Original MRG archive decoding: CP1251 names, big-endian offsets, delta/escape point encoding, and all 30 original tracks.
 - Original point packing/filtering and start/finish marker selection.
 - Fixed-point 16.16 helpers with Java-style signed 32-bit conversion and the original `Physics._doIII()` length approximation.
 - Motorcycle state storage follows the original `Physics.m_Hak[6]` / `k.m_ifan[6]` layout: six body elements, each with six state slots.
-- Fixed-point body initialization, per-league mass/anchor/braking parameters, structural constraint anchors, two-buffer integration, original throttle/brake/lean logic, rear-wheel torque, terrain closest-point classification, collision impulse response and original wheelbase break thresholds.
-- The browser runs a fixed 20 ms (50 Hz) simulation tick, split into two smaller fixed-point integration substeps with repeated near-contact resolution while the original adaptive collision loop is being completed.
-- Original rider/frame anchor geometry, articulated sprite placement, rotating wheel spokes, animated start/finish flags, perspective track projection, smoothed camera and progress bar.\n- Per-track best times and original-style track/league unlock progression are saved locally in the browser; the next-track action advances through unlocked tracks. Original-format custom MRG packs can also be imported.\n- Installable/offline PWA shell with a service worker and cached original track/sprite assets.
-- GitHub Actions runs syntax checks and Node tests against the original MRG archive and physics fixtures.
+- Fixed-point body initialization, per-league mass/anchor/braking parameters, structural constraint anchors, two-buffer integration, throttle/brake/lean controls, rear-wheel torque, terrain closest-point classification, a first collision impulse-response port and original wheelbase break thresholds.
+- Fixed 20 ms (50 Hz) simulation tick, split into two smaller fixed-point integration substeps with repeated near-contact resolution.
+- Original rider/frame anchor geometry, articulated pose interpolation, rotating wheel spokes, animated start/finish flags, perspective track projection, dynamic track shadow, smoothed camera and progress bar.
+- Local best times and original-style track/league unlock progression; the next-track action advances through unlocked tracks.
+- Import of original-format custom MRG packs and a way to switch back to the original archive.
+- Installable/offline PWA shell with a root-scope service worker caching the original track and sprite assets.
+- GitHub Actions syntax checks and Node tests for the original MRG archive, progression, PWA cache, physics controls and all 30 tracks.
 
 ## Remaining work before calling it a faithful full port
 
-- Finish the exact input/lean/brake/wheel-torque logic (`_pvV`, `_qvV`) and adaptive collision/substep solver (`_uII`), including all collision edge cases.
-- Complete and validate the `Loader._anvI()` collision classification over all nearby track segments and the exact `_caIV()` collision response against Android reference states.
-- Port finish/crash state transitions, camera follow and perspective/shadow calculations.
-- Replace the temporary bike drawing with the complete `Physics._ifiV()` / `GameView` sprite articulation, rotations, layering and wheel animation.
-- Recreate the original menu, league selection, saved progress/records and custom MRG pack handling.
-- Add deterministic state-by-state fixtures captured from the original Android engine across multiple tracks, inputs and collisions. Current tests simulate up to 120 ticks on all 30 tracks with throttle/lean/brake inputs, verify flat-ground wheel traction, validate the offline PWA cache and check collision-state finiteness, but do not establish full Android parity.
+- Finish the original adaptive collision/substep state machine (`_uII`) and validate every `_caIV()` collision response against Android reference states. The current browser solver uses fixed substeps and repeated contact resolution.
+- Capture deterministic state-by-state fixtures from the original Android engine for each league, representative tracks, inputs, wheel contacts and crashes. Current all-track tests are stability/behavior smoke tests, not parity proofs.
+- Validate the exact crash/finish state codes and all edge cases, including rider/vehicle separation and the original auto-balance path when enabled.
+- Finish exact camera smoothing and perspective/shadow parity; the browser renderer ports the main geometry but still needs screenshot comparisons for sprite transforms, dimensions, layering and animation timing.
+- Recreate the remaining original menu screens, settings and progression details. The browser menu currently implements the core selectors, unlock flow, records and custom MRG import, not every Android menu screen.
 
-The current browser build is an actively tested work-in-progress. It is not yet a complete or verified one-to-one copy of the Android game.
+The current browser build is an actively tested work in progress. It is not yet a complete or verified one-to-one copy of the Android game.
 
 ## Run locally
 
@@ -33,7 +35,7 @@ From the repository root:
 python3 -m http.server 8080
 ```
 
-Open `http://localhost:8080/web/`.
+Open `http://localhost:8080/` (redirects to the game) or `http://localhost:8080/web/`.
 
 Run tests with:
 
