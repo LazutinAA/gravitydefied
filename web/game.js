@@ -200,7 +200,7 @@ function step(){elapsed+=DT;bike.step(DT,keys,trackCollision);const c=bike.cente
 function loop(ts){if(!running)return;if(!last)last=ts;acc+=Math.min(.1,(ts-last)/1000);last=ts;while(acc>=DT&&running){step();acc-=DT}draw();if(running)raf=requestAnimationFrame(loop)}
 function setKey(k,v){keys[k]=v;document.querySelectorAll('[data-key="'+k+'"]').forEach(b=>b.classList.toggle("active",v))}
 const map={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"gas",Space:"gas",ArrowDown:"brake"};
-window.addEventListener("keydown",e=>{if(map[e.code]){e.preventDefault();setKey(map[e.code],true)}if(e.code==="KeyR")reset();if(e.code==="Escape"){running=false;menu.classList.remove("hidden");finish.classList.add("hidden")}});
+window.addEventListener("keydown",e=>{if(map[e.code]){e.preventDefault();setKey(map[e.code],true)}if(e.code==="KeyR")reset();if(e.code==="Escape"){if(restartTimer)clearTimeout(restartTimer);restartTimer=0;running=false;menu.classList.remove("hidden");finish.classList.add("hidden")}});
 window.addEventListener("keyup",e=>{if(map[e.code]){e.preventDefault();setKey(map[e.code],false)}});
 window.addEventListener("blur",()=>Object.keys(keys).forEach(k=>setKey(k,false)));
 document.querySelectorAll("[data-key]").forEach(b=>{const k=b.dataset.key;b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setKey(k,true)});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)))});
