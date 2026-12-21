@@ -29,7 +29,7 @@ export class MotorcyclePhysics {
     this.bodies=Array.from({length:6},makeBody);
     this.index=0;this.previous=1;this.backup=5;this.contactBody=-1;
     this.crashed=false;this.finished=false;this.time=0;this.speed=0;
-    this.gravity=0x190000;this.airborne=false;this.tilt=F/2;
+    this.gravity=0x190000;this.airborne=false;this.tilt=F/2;this.cI=0;this.kI=0;
     this.flags={left:false,right:false,gas:false,brake:false};
     const setup=[
       [1,0x58000,0,0,0],
@@ -48,7 +48,7 @@ export class MotorcyclePhysics {
       league===2?{gravity:0x140000,limit:0x47e0000,stiff:32768,friction:39321}:
       league===3?{gravity:0x160000,limit:0x4b00000,stiff:32768,friction:65536}:
       {gravity:0x110000,limit:0x3e80000,stiff:32768,friction:26214};
-    this.gravity=this.bodyParams.gravity;
+    this.gravity=0x190000;\n    this.PI=league===3?0x160000:league===2?0x140000:0x110000;\n    this.QI=league===3?0x4b00000:league===2?0x47e0000:league===0?0x3200000:0x3e80000;\n    this.charI=league===3?0x360000:league===2?0x350000:0x320000;\n    this.AI=league===3?0x10000:league===2?39321:league===0?32768:26214;\n    this.longI=0x50000;
     this.constraintStrength=0x10000;
     this.suspension=0x50000;
     for(let i=0;i<6;i++){
@@ -105,26 +105,64 @@ export class MotorcyclePhysics {
     fx=mul(fx,scale);fy=mul(fy,scale);
     A.ax=I(A.ax-fx);A.ay=I(A.ay-fy);B.ax=I(B.ax+fx);B.ay=I(B.ay+fy);
   }
+  _qvV(){
+    if(this.input.gas&&this.cI>=-this.QI)this.cI=I(this.cI-this.charI);
+    if(this.input.brake){
+      this.cI=0;
+      for(const i of [1,2]){
+        const wheel=this._state(i,this.index);
+        wheel.spin=mul(wheel.spin,0x10000-6553);
+        if(wheel.spin<6553)wheel.spin=0;
+      }
+    }
+    const mass=[11915,43690,11915,18724,18724,14563].map(v=>mul(v,0x140000));
+    if(this.input.left){
+      mass[0]=mul(18724,0x140000);mass[4]=mul(14563,0x140000);
+      mass[3]=mul(18724,0x140000);mass[1]=mul(43690,0x140000);
+      mass[2]=mul(10082,0x140000);
+    }else if(this.input.right){
+      mass[0]=mul(18724,0x140000);mass[4]=mul(18724,0x140000);
+      mass[3]=mul(14563,0x140000);mass[1]=mul(26214,0x140000);
+      mass[2]=mul(11915,0x140000);
+    }
+    for(let i=0;i<6;i++)this.bodies[i].invMass=mass[i];
+    if(this.input.left||this.input.right){
+      const a=this._state(1,this.index),b=this._state(2,this.index);
+      const dx=I(a.x-b.x),dy=I(a.y-b.y),d=len(dx,dy)||1;
+      const ux=div(dx,d),uy=div(dy,d),kx=-uy,ky=ux;
+      if(this.input.left&&this.kI>-this.longI){
+        let f=F;if(this.kI<0)f=div(this.longI-abs(this.kI),this.longI);
+        const scale=mul(this.AI,f),vx=mul(kx,scale),vy=mul(ky,scale);
+        const wx=mul(ux,scale),wy=mul(uy,scale);
+        if(this.tilt>F/2)this.tilt=Math.max(0,this.tilt-1638);else this.tilt=Math.max(0,this.tilt-3276);
+        const rear=this._state(4,this.index),front=this._state(3,this.index),head=this._state(5,this.index);
+        rear.ex=I(rear.ex-vx);rear.dy=I(rear.dy-vy);
+        front.ex=I(front.ex+vx);front.dy=I(front.dy+vy);
+        head.ex=I(head.ex-wx);head.dy=I(head.dy-wy);
+      }else if(this.input.right&&this.kI<this.longI){
+        let f=F;if(this.kI>0)f=div(this.longI-this.kI,this.longI);
+        const scale=mul(this.AI,f),vx=mul(kx,scale),vy=mul(ky,scale);
+        const wx=mul(ux,scale),wy=mul(uy,scale);
+        if(this.tilt>F/2)this.tilt=Math.min(F,this.tilt+1638);else this.tilt=Math.min(F,this.tilt+3276);
+        const rear=this._state(4,this.index),front=this._state(3,this.index),head=this._state(5,this.index);
+        rear.ex=I(rear.ex+vx);rear.dy=I(rear.dy+vy);
+        front.ex=I(front.ex-vx);front.dy=I(front.dy-vy);
+        head.ex=I(head.ex+wx);head.dy=I(head.dy+wy);
+      }
+    }else if(this.tilt<26214)this.tilt+=3276;
+    else if(this.tilt>39321)this.tilt-=3276;
+    else this.tilt=32768;
+  }
   _forces(slot){
     for(const body of this.bodies){
       const n=body.nodes[slot];n.ax=0;n.ay=I(-div(this.gravity,body.invMass||F));n.fx=0;
     }
     const pairs=[[0,1,2,F],[0,0,1,F],[2,6,4,0x20000],[1,5,3,0x20000],[0,2,3,F],[0,3,4,F],[3,4,4,F],[5,8,3,F],[5,7,4,F],[5,9,0,F]];
     for(const [a,k,b,scale] of pairs)this._constraint(a,this.anchors[k],b,slot,scale);
-    // Input is routed into the same fixed-point wheel/body force state.
-    if(this.input.gas){
-      for(let i=0;i<6;i++){const n=this._state(i,slot);n.ax=I(n.ax+0x100000);}
-      this._state(2,slot).fx=I(this._state(2,slot).fx+0x18000);
-    }
-    if(this.input.brake){
-      for(let i=0;i<6;i++){const n=this._state(i,slot);n.ax=I(n.ax-0x180000);}
-      this._state(2,slot).fx=I(this._state(2,slot).fx-0x18000);
-    }
-    const lean=(this.input.right?1:0)-(this.input.left?1:0);
-    if(lean){const rider=this._state(0,slot);rider.ax=I(rider.ax+lean*0x900);}
     const wheel=this._state(2,slot);
-    wheel.fx=mul(wheel.fx,0x10000-this.damping);
-    wheel.spin=clamp(wheel.spin,-this.bodyParams.limit,this.bodyParams.limit);
+    this.cI=mul(this.cI,0x10000-this.damping);
+    wheel.fx=this.cI;
+    wheel.spin=clamp(wheel.spin,-this.PI,this.PI);
     let sx=0,sy=0;
     for(const body of this.bodies){sx=I(sx+body.nodes[slot].ex);sy=I(sy+body.nodes[slot].dy);}
     const avgX=div(sx,0x60000),avgY=div(sy,0x60000);
