@@ -10,7 +10,7 @@ public class Loader {
   Level(int sx,int sy,int fx,int[][] p){startX=sx;startY=sy;finishX=fx;points=p;pointsCount=p.length;
    for(int i=0;i<p.length;i++){if(m_gotoI==0&&p[i][0]>sx)m_gotoI=i+1;if(m_forI==0&&p[i][0]>fx)m_forI=i;}
   }
-  public void _aIIV(int a,int b){}
+  public void _aIIV(int a,int b,int c){}
  }
  public final Level levels;
  public int m_eI,m_dI;
