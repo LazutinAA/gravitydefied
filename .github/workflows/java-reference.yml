@@ -1,0 +1,24 @@
+name: Java physics reference
+on:
+  push:
+    branches: [web-port]
+  pull_request:
+    branches: [web-port]
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Compile original Physics.java with headless stubs
+        run: |
+          mkdir -p /tmp/gd-reference
+          javac -sourcepath reference/stubs:reference/src:src -d /tmp/gd-reference reference/src/org/happysanta/gd/Game/ReferenceMain.java
+      - name: Run deterministic no-contact reference states
+        run: |
+          for league in 0 1 2 3; do
+            java -cp /tmp/gd-reference org.happysanta.gd.Game.ReferenceMain "$league" 20 0x200000 0x310000
+          done
