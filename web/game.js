@@ -201,7 +201,8 @@ window.addEventListener("keyup",e=>{if(map[e.code]){e.preventDefault();setKey(ma
 window.addEventListener("blur",()=>Object.keys(keys).forEach(k=>setKey(k,false)));
 document.querySelectorAll("[data-key]").forEach(b=>{const k=b.dataset.key;b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setKey(k,true)});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)))});
 document.querySelector("#start").addEventListener("click",reset);
-importBtn.addEventListener("click",()=>packFile.click());\noriginalBtn.addEventListener("click",()=>{if(!originalArchive)return;archive=originalArchive;packId="original";categoryEl.replaceChildren();["Лёгкие","Средние","Сложные"].forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;categoryEl.append(o)});fillTracks();setTrack(selected());document.querySelector("#pack-info").textContent=archive.groups.reduce((n,g)=>n+g.length,0)+" ОРИГИНАЛЬНЫХ ТРАСС ИЗ MRG"});
+importBtn.addEventListener("click",()=>packFile.click());
+originalBtn.addEventListener("click",()=>{if(!originalArchive)return;archive=originalArchive;packId="original";categoryEl.replaceChildren();["Лёгкие","Средние","Сложные"].forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;categoryEl.append(o)});fillTracks();setTrack(selected());document.querySelector("#pack-info").textContent=archive.groups.reduce((n,g)=>n+g.length,0)+" ОРИГИНАЛЬНЫХ ТРАСС ИЗ MRG"});
 packFile.addEventListener("change",async()=>{
  const file=packFile.files?.[0];if(!file)return;
  try{
