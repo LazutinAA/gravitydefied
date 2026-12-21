@@ -27,3 +27,8 @@ You can download the last version from:
 
 For more information, please visit official site of Codebrew Software: [codebrew.se](http://codebrew.se)
 
+
+
+## Browser port preview
+
+A browser implementation is available on the [`web-port` branch](https://github.com/LazutinAA/gravitydefied/tree/web-port). See [README-WEB.md](README-WEB.md) for run instructions and [WEB_PORT.md](WEB_PORT.md) for the current implementation and parity checklist. The original `master` branch remains unchanged.
