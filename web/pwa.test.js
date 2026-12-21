@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 
 const manifestUrl = new URL("./manifest.webmanifest", import.meta.url);
 const manifest = JSON.parse(readFileSync(manifestUrl, "utf8"));
-const worker = readFileSync(new URL("./service-worker.js", import.meta.url), "utf8");
+const worker = readFileSync(new URL("../service-worker.js", import.meta.url), "utf8");
 
 test("PWA manifest declares a standalone installable app", () => {
   assert.equal(manifest.display, "standalone");
@@ -18,6 +18,6 @@ test("every service-worker precache entry exists in the repository", () => {
   assert.ok(match, "service worker CORE cache list exists");
   const entries = JSON.parse("[" + match[1] + "]");
   for (const path of entries) {
-    assert.ok(existsSync(new URL(path, import.meta.url)), `missing precache asset: ${path}`);
+    assert.ok(existsSync(new URL(path, new URL("../service-worker.js", import.meta.url))), `missing precache asset: ${path}`);
   }
 });
