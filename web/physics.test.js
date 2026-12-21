@@ -69,7 +69,8 @@ test("all 30 original tracks accept fixed-point collision simulation", () => {
     const bike=new MotorcyclePhysics(track.startX*2|0,track.startY*2|0,{league:g});
     const collision=createTrackCollisionQuery(track.points);
     for(let frame=0;frame<30&&!bike.crashed;frame++){
-      const input=frame<10?{gas:true}:frame<20?{right:true}:{brake:true,left:true};\n      bike.step(1/60,input,collision);
+      const input=frame<10?{gas:true}:frame<20?{right:true}:{brake:true,left:true};
+      bike.step(1/60,input,collision);
       for(const body of bike.bodies){
         const n=body.nodes[5];
         assert.ok(Number.isFinite(n.x)&&Number.isFinite(n.y),meta.name);
