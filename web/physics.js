@@ -81,7 +81,7 @@ export class MotorcyclePhysics {
     this.QI=league===3?0x4b00000:league===2?0x47e0000:league===0?0x3200000:0x3e80000;
     this.charI=league===3?0x360000:league===2?0x350000:0x320000;
     this.AI=league===3?0x10000:league===2?39321:league===0?32768:26214;
-    this.longI=0x50000;
+    this.longI=league===3?0x140000:0x50000;\n    this.abI=league===0?327:6553;\n    this.qI=league>=2?0x14a0000:0x12c0000;
     this.aeI=league===0?19660:32768;this.adI=league===0?19660:32768;this.WI=league===0?0:26214;
     this.constraintStrength=0x10000;
     this.suspension=0x50000;
@@ -106,12 +106,13 @@ export class MotorcyclePhysics {
   }
   _initConstraintOffsets(){
     // Original ten SimpleMenuElement constraint anchors.
+    const q=this.qI;
     this.anchors=[
-      [0x12c0000,0x38000,F],[0x12c0000,0x38000,F],
-      [0x12c0000,0x39b05,F],[0x12c0000,0x39b05,F],
-      [0x12c0000,0x40000,F],[mul(0x12c0000,6553),0x35aa6,mul(0x40000,45875)],
-      [mul(0x12c0000,6553),0x35aa6,F],[mul(0x12c0000,0x11999),0x2d413,F],
-      [mul(0x12c0000,0x11999),0x2d413,F],[mul(0x12c0000,0x11999),0x50000,F]
+      [q,0x38000,F],[q,0x38000,F],
+      [q,0x39b05,F],[q,0x39b05,F],
+      [q,0x40000,F],[mul(q,6553),0x35aa6,mul(0x40000,45875)],
+      [mul(q,6553),0x35aa6,F],[mul(q,0x11999),0x2d413,F],
+      [mul(q,0x11999),0x2d413,F],[mul(q,0x11999),0x50000,F]
     ];
     this.anchors[5][2]=mul(0x40000,45875);
   }
@@ -146,7 +147,7 @@ export class MotorcyclePhysics {
       this.cI=0;
       for(const i of [1,2]){
         const wheel=this._state(i,this.index);
-        wheel.spin=mul(wheel.spin,0x10000-6553);
+        wheel.spin=mul(wheel.spin,0x10000-this.abI);
         if(wheel.spin<6553)wheel.spin=0;
       }
     }
