@@ -220,11 +220,15 @@ function drawBike(){
  const D=[[0x2e666,0xfffe999a],[0x3e666,0xfffc6667],[0x51999,0xfffe4000],[0x60000,-42598],[0x49999,6553],[0x10000,0xfffecccd],[13107,0xfffecccd],[0x46666,0x14ccc]];
  const C=[[0x2cccc,-39321],[0x40000,0xfffe0000],[0x60000,0xffff0000],[0x70000,-39321],[0x48000,6553],[16384,0xfffdcccd],[13107,0xfffecccd],[0x46666,0x14ccc]];
  const M=[[0x26666,13107],[0x48000,-13107],[0x59999,0x19999],[0x63333,0x2b333],[0x54ccc,0x11999],[39321,0xfffe8000],[13107,-52428],[0x46666,0x14ccc]];
+ const U=[[0x2e666,0xfffe4ccd],[0x4b333,0xfffc6667],[0x51999,0xfffe4000],[0x60000,-58982],[0x40000,0x18000],[0x10000,0xfffe199a],[13107,0xfffecccd],[0x46666,0x14000]];
+ const K=[[0x2cccc,-52428],[0x40000,0xfffd8000],[0x63333,0xffff0000],[0x6cccc,-39321],[0x39999,39321],[16384,0xfffdcccd],[13107,0xfffecccd],[0x46666,0x14000]];
+ const S=[[0x26666,13107],[0x48000,-13107],[0x59999,0x16666],[0x63333,0x2e666],[0x54ccc,0x11999],[39321,0xfffe8000],[13107,-52428],[0x48000,0x14000]];
+ const [poseD,poseC,poseM]=settingsState.driverSprite?[U,K,S]:[D,C,M];
  const tilt=clamp(bike.tilt|0,0,65536);
  let first,second,blend=0,pose=0;
- if(tilt<32768){first=D;second=C;blend=fpMul(tilt,0x20000);pose=0;}
- else if(tilt>32768){first=C;second=M;blend=fpMul(tilt-32768,0x20000);pose=1;}
- else {first=second=C;pose=0;}
+ if(tilt<32768){first=poseD;second=poseC;blend=fpMul(tilt,0x20000);pose=0;}
+ else if(tilt>32768){first=poseC;second=poseM;blend=fpMul(tilt-32768,0x20000);pose=1;}
+ else {first=second=poseC;pose=0;}
  const pts=[];
  for(let i=0;i<8;i++){
   const ox=first===second?first[i][0]:fpMul(first[i][0],65536-blend)+fpMul(second[i][0],blend);
