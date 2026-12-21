@@ -116,7 +116,7 @@ export class MotorcyclePhysics {
     ];
   }
   get nodes(){
-    return this.bodies.map(b=>{const n=b.nodes[this.backup];return {x:n.x*4/65535,y:n.y*4/65535,rawX:n.x,rawY:n.y,rotation:n.b/65536,angleFixed:n.b,angularVelocity:n.spin/65536,grounded:!!n.grounded}});
+    return this.bodies.map(b=>{const n=b.nodes[this.backup];return {x:n.x*4/65535,y:n.y*4/65535,rawX:n.x,rawY:n.y,vx:n.ex,vy:n.dy,spin:n.spin,rotation:n.b/65536,angleFixed:n.b,angularVelocity:n.spin/65536,grounded:!!n.grounded}});
   }
   get center(){const a=this.bodies[1].nodes[this.backup],b=this.bodies[2].nodes[this.backup];return {x:(a.x+b.x)*2/65535,y:(a.y+b.y)*2/65535};}
   get angle(){
