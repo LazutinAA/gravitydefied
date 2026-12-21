@@ -1,4 +1,4 @@
-const CACHE = "gravity-defied-root-v8";
+const CACHE = "gravity-defied-root-v9";
 const CORE = [
   "./web/", "./web/index.html", "./web/style.css", "./web/game.js",
   "./web/physics.js", "./web/levels.js", "./web/fpmath.js",
