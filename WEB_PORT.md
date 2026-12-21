@@ -4,7 +4,7 @@ The browser implementation lives in `web/` and uses the original repository asse
 
 ## Implemented
 
-- Responsive browser shell, keyboard and multitouch controls, difficulty/track/league selection, timer, restart and finish/crash overlays; persisted original-style perspective, shadow, sprite, look-ahead camera and vibration settings.
+- Responsive browser shell, keyboard and multitouch controls, difficulty/track/league selection, start-gate timing, pause/resume, restart and finish/crash overlays; persisted original-style perspective, shadow, sprite, look-ahead camera and vibration settings.
 - Original MRG archive decoding: CP1251 names, big-endian offsets, delta/escape point encoding, and all 30 original tracks.
 - Original point packing/filtering and start/finish marker selection.
 - Fixed-point 16.16 helpers with Java-style signed 32-bit conversion and the original `Physics._doIII()` length approximation.
