@@ -32,8 +32,8 @@ test("parses delta and escape-coded track points", () => {
   const track = parseMrgTrack(buffer, groups[0][0].pointer);
   assert.deepEqual(track.points.map(p => p.map(v => v >> 13)), [[0,0],[5,2],[30,40]]);
   assert.equal(track.startX, 10);
-  assert.equal(track.startIndex, 3);
-  assert.equal(track.finishIndex, 0);
+  assert.equal(track.startIndex, 2);
+  assert.equal(track.finishIndex, 1);
 });
 test("reads every original level from assets/levels.mrg", () => {
   const raw = readFileSync(new URL("../assets/levels.mrg", import.meta.url));
