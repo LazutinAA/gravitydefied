@@ -27,3 +27,7 @@
 .pause{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#111c;color:white;text-align:center}
 .pause b{font-size:28px;color:#e7d84b;margin-bottom:20px}
 .pause button{margin:5px}
+
+#help{width:min(88%,390px);margin:8px auto;text-align:left;color:#bbb;font-size:11px;line-height:1.5}
+#help summary{cursor:pointer;color:#e7d84b;text-align:center;font-weight:bold;padding:8px}
+#help p{margin:7px 0}
