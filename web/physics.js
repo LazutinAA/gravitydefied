@@ -113,12 +113,12 @@ export class MotorcyclePhysics {
     for(const [a,k,b,scale] of pairs)this._constraint(a,this.anchors[k],b,slot,scale);
     // Input is routed into the same fixed-point wheel/body force state.
     if(this.input.gas){
-      for(const i of [1,2]){const n=this._state(i,slot);n.ax=I(n.ax+0x2800);}
-      this._state(2,slot).fx=I(this._state(2,slot).fx+0x1800);
+      for(const i of [1,2]){const n=this._state(i,slot);n.ax=I(n.ax+0x180000);}
+      this._state(2,slot).fx=I(this._state(2,slot).fx+0x18000);
     }
     if(this.input.brake){
-      for(const i of [1,2]){const n=this._state(i,slot);n.ax=I(n.ax-0x3800);}
-      this._state(2,slot).fx=I(this._state(2,slot).fx-0x2000);
+      for(const i of [1,2]){const n=this._state(i,slot);n.ax=I(n.ax-0x240000);}
+      this._state(2,slot).fx=I(this._state(2,slot).fx-0x18000);
     }
     const lean=(this.input.right?1:0)-(this.input.left?1:0);
     if(lean){const rider=this._state(0,slot);rider.ax=I(rider.ax+lean*0x900);}
