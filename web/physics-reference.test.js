@@ -12,7 +12,8 @@ for(const fixture of fixtures){
     const bike=new MotorcyclePhysics(0x200000,0x310000,{league:fixture.league});
     let completed=0;
     for(let i=0;i<fixture.ticks;i++){
-      const input=i<20?{gas:true}:i<40?{right:true}:{brake:true,left:true};
+      const phase=Math.floor(fixture.ticks/3);
+      const input=i<phase?{gas:true}:i<phase*2?{right:true}:{brake:true,left:true};
       bike.stepAdaptive(1/50,input,noTrack);
       completed++;
       if(bike.crashed||bike.broken)break;
@@ -41,7 +42,8 @@ for(const fixture of flatFixture){
     const bike=new MotorcyclePhysics(0x200000,0x300000,{league:fixture.league});
     let completed=0;
     for(let i=0;i<fixture.ticks;i++){
-      const input=i<20?{gas:true}:i<40?{right:true}:{brake:true,left:true};
+      const phase=Math.floor(fixture.ticks/3);
+      const input=i<phase?{gas:true}:i<phase*2?{right:true}:{brake:true,left:true};
       bike.stepAdaptive(1/50,input,flatTrack);
       completed++;
       if(bike.crashed||bike.broken)break;
@@ -70,7 +72,8 @@ for(const fixture of slopeFixture){
     const bike=new MotorcyclePhysics(0x200000,0x300000,{league:fixture.league});
     let completed=0;
     for(let i=0;i<fixture.ticks;i++){
-      const input=i<20?{gas:true}:i<40?{right:true}:{brake:true,left:true};
+      const phase=Math.floor(fixture.ticks/3);
+      const input=i<phase?{gas:true}:i<phase*2?{right:true}:{brake:true,left:true};
       bike.stepAdaptive(1/50,input,slopeTrack);
       completed++;
       if(bike.crashed||bike.broken)break;
@@ -99,7 +102,8 @@ for(const fixture of curveFixture){
     const bike=new MotorcyclePhysics(0x200000,0x300000,{league:fixture.league});
     let completed=0;
     for(let i=0;i<fixture.ticks;i++){
-      const input=i<20?{gas:true}:i<40?{right:true}:{brake:true,left:true};
+      const phase=Math.floor(fixture.ticks/3);
+      const input=i<phase?{gas:true}:i<phase*2?{right:true}:{brake:true,left:true};
       bike.stepAdaptive(1/50,input,curveTrack);
       completed++;
       if(bike.crashed||bike.broken)break;
@@ -130,7 +134,8 @@ for(const fixture of originalFixture){
     const bike=new MotorcyclePhysics(originalStartX*2,originalStartY*2,{league:fixture.league});
     let completed=0;
     for(let i=0;i<fixture.ticks;i++){
-      const input=i<20?{gas:true}:i<40?{right:true}:{brake:true,left:true};
+      const phase=Math.floor(fixture.ticks/3);
+      const input=i<phase?{gas:true}:i<phase*2?{right:true}:{brake:true,left:true};
       bike.stepAdaptive(1/50,input,originalTrack);
       completed++;
       if(bike.crashed||bike.broken)break;
