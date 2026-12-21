@@ -1,4 +1,5 @@
-import { loadMrg } from "./levels.js";\nimport { MotorcyclePhysics } from "./physics.js";
+import { loadMrg } from "./levels.js";
+import { MotorcyclePhysics } from "./physics.js";
 const canvas=document.querySelector("#game"),ctx=canvas.getContext("2d",{alpha:false});
 const menu=document.querySelector("#menu"),finish=document.querySelector("#finish");
 const statusEl=document.querySelector("#status"),timerEl=document.querySelector("#timer");
