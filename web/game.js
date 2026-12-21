@@ -6,7 +6,7 @@ const menu=document.querySelector("#menu"),finish=document.querySelector("#finis
 const statusEl=document.querySelector("#status"),timerEl=document.querySelector("#timer");
 const categoryEl=document.querySelector("#category"),levelEl=document.querySelector("#level"),bestEl=document.querySelector("#best-record");
 const W=480,H=640,DT=1/60,keys={left:false,right:false,gas:false,brake:false};
-let archive,track,bike,trackCollision=null,running=false,elapsed=0,acc=0,last=0,raf=0,cameraX=0,cameraY=0;
+let archive,track,bike,trackCollision=null,shadowAlpha=0,running=false,elapsed=0,acc=0,last=0,raf=0,cameraX=0,cameraY=0;
 // Physics initializes body coordinates as startX << 1; GameView renders them in 1/16384 units.
 const px=n=>n>>13, startPx=n=>n/8192;
 const sprites={};
@@ -60,6 +60,33 @@ function perspectiveTrack(){
   offset=next;
   if(p[i][0]>right)break;
  }
+}
+function drawShadow(){
+ if(!track?.points?.length||!bike)return;
+ const p=track.points,n=bike.nodes;
+ const left=(Math.min(n[1].rawX,n[2].rawX)-0x1c000)>>1;
+ const right=(Math.max(n[1].rawX,n[2].rawX)+0x1c000)>>1;
+ const head=n[5].rawY>>1;
+ const find=x=>{let lo=0,hi=p.length-1;while(lo<hi){const m=(lo+hi)>>1;if(p[m][0]<x)lo=m+1;else hi=m;}return Math.max(0,Math.min(p.length-2,lo>0?lo-1:0));};
+ const k=find(left),i1=find(right);
+ if(i1<k)return;
+ let gap=Math.max(head-((p[k][1]+p[Math.min(i1+1,p.length-1)][1])>>1),0);
+ if(head<=p[k][1]||head<=p[Math.min(i1+1,p.length-1)][1])gap=Math.min(gap,0x50000);
+ shadowAlpha=fpMul(shadowAlpha,49152)+fpMul(gap,16384);
+ if(shadowAlpha>0x88000)return;
+ const gray=Math.max(0,Math.min(255,Number((BigInt(0x190000)*BigInt(shadowAlpha))>>32n)));
+ const slopeAt=x=>{
+  const a=p[x],b=p[x+1],dx=a[0]-b[0]||1;
+  const slope=fpDiv(a[1]-b[1],dx);
+  return fpMul(x===k?left:right,slope)+a[1]-fpMul(a[0],slope);
+ };
+ const y0=slopeAt(k),y1=slopeAt(i1);
+ ctx.strokeStyle=`rgb(${gray},${gray},${gray})`;ctx.lineWidth=1;
+ const draw=(x1,y1,x2,y2)=>{const a=point(px(x1),px(y1+0x10000)),b=point(px(x2),px(y2+0x10000));ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()};
+ if(k===i1){draw(left,y0,right,y1);return;}
+ draw(left,y0,p[k+1][0],p[k+1][1]);
+ for(let j=k+1;j<i1;j++)draw(p[j][0],p[j][1],p[j+1][0],p[j+1][1]);
+ draw(p[i1][0],p[i1][1],right,y1);
 }
 function flag(x,y,kind,label){const p=point(x,y),frame=Math.floor(performance.now()/90)%4,index=(kind==="start"?[2,0,1,0]:[4,3,5,3])[frame],img=sprites["s_flag_"+kind+index];if(img?.complete&&img.naturalWidth)ctx.drawImage(img,p.x-3,p.y-26);else{ctx.strokeStyle="#39413e";ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x,p.y-40);ctx.stroke()}ctx.fillStyle="#28312e";ctx.font="10px Arial";ctx.fillText(label,p.x+4,p.y+13)}
 function drawBike(){
@@ -151,7 +178,7 @@ function drawBike(){
  line(i5,k6,"#444",1);line(k6,k7,"#444",1);line(i7,k7,"#444",1);
  ctx.restore();
 
-}function draw(){ctx.fillStyle="#dce4e2";ctx.fillRect(0,0,W,H);ctx.fillStyle="#cbd7d4";for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(i*76+20,110+(i%3)*24,34,0,7);ctx.fill()}if(!track)return;const sx=track.points[track.startIndex],ex=track.points[track.finishIndex];const targetX=Math.max(px(track.points[0][0])-110,Math.min(px(track.points.at(-1)[0])-370,bike?bike.center.x-110:cameraX));cameraX+=(targetX-cameraX)*0.125;const targetY=bike?bike.center.y:cameraY;cameraY+=(targetY-cameraY)*0.125;perspectiveTrack();drawBike();lineTrack();if(sx)flag(px(sx[0]),px(sx[1]),"start","START");if(ex)flag(px(ex[0]),px(ex[1]),"finish","FINISH");const span=Math.max(1,startPx(track.finishX)-startPx(track.startX));const progress=clamp((bike.center.x-startPx(track.startX))/span,0,1);ctx.fillStyle="#c4c4c4";ctx.fillRect(0,0,W,3);ctx.fillStyle="#29aa27";ctx.fillRect(0,0,W*progress,3)}
+}function draw(){ctx.fillStyle="#dce4e2";ctx.fillRect(0,0,W,H);ctx.fillStyle="#cbd7d4";for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(i*76+20,110+(i%3)*24,34,0,7);ctx.fill()}if(!track)return;const sx=track.points[track.startIndex],ex=track.points[track.finishIndex];const targetX=Math.max(px(track.points[0][0])-110,Math.min(px(track.points.at(-1)[0])-370,bike?bike.center.x-110:cameraX));cameraX+=(targetX-cameraX)*0.125;const targetY=bike?bike.center.y:cameraY;cameraY+=(targetY-cameraY)*0.125;perspectiveTrack();drawShadow();drawBike();lineTrack();if(sx)flag(px(sx[0]),px(sx[1]),"start","START");if(ex)flag(px(ex[0]),px(ex[1]),"finish","FINISH");const span=Math.max(1,startPx(track.finishX)-startPx(track.startX));const progress=clamp((bike.center.x-startPx(track.startX))/span,0,1);ctx.fillStyle="#c4c4c4";ctx.fillRect(0,0,W,3);ctx.fillStyle="#29aa27";ctx.fillRect(0,0,W*progress,3)}
 function reset(){if(!track)return;const x=I32(track.startX*2),y=I32(track.startY*2);bike=new MotorcyclePhysics(x,y);elapsed=0;acc=0;last=0;running=true;menu.classList.add("hidden");finish.classList.add("hidden");cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 function end(msg){
  running=false;statusEl.textContent=msg;finish.querySelector("b").textContent=msg;
