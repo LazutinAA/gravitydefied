@@ -185,13 +185,16 @@ function drawBike(){
  const dot=(x,y,r,color)=>{
   const q=world(x,y);ctx.fillStyle=color;ctx.beginPath();ctx.arc(q.x,q.y,r,0,Math.PI*2);ctx.fill();
  };
+ const ring=(x,y,r,color)=>{
+  const q=world(x,y);ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();ctx.arc(q.x,q.y,r,0,Math.PI*2);ctx.stroke();
+ };
  const rotate=(x,y,angle)=>{
   const c=fpCos(angle),sn=fpSin(angle);
   return {x:fpMul(c,x)-fpMul(sn,y),y:fpMul(sn,x)+fpMul(c,y)};
  };
  const wheel=(index,name)=>{
   const radius=0x1c000,j1=fpMul(radius,58982);
-  if(settingsState.bikeSprite)sprite(name,p[index].x,p[index].y,0);
+  sprite(name,p[index].x,p[index].y,0);
   let wheelAngle=n[index].angleFixed||0;if(index===2)wheelAngle=Math.round(wheelAngle/1.75);
   let v=rotate(j1,0,wheelAngle);
   const step=0x141b2;
@@ -215,7 +218,7 @@ function drawBike(){
  if(settingsState.bikeSprite){sprite("s_engine",eX,eY,engineAngle);sprite("s_fender",fX,fY,fenderAngle)}
  // Original renderer paints engine/fender first, then wheels and their rotating spokes.
  wheel(1,"s_wheel1");wheel(2,"s_wheel2");
- line(p[3],p[1],"#303030",2);
+ if(!settingsState.bikeSprite)line(p[3],p[1],"#303030",2);
  // Rider silhouette: the original three-pose fixed-point skeleton interpolated by lean.
  const D=[[0x2e666,0xfffe999a],[0x3e666,0xfffc6667],[0x51999,0xfffe4000],[0x60000,-42598],[0x49999,6553],[0x10000,0xfffecccd],[13107,0xfffecccd],[0x46666,0x14ccc]];
  const C=[[0x2cccc,-39321],[0x40000,0xfffe0000],[0x60000,0xffff0000],[0x70000,-39321],[0x48000,6553],[16384,0xfffdcccd],[13107,0xfffecccd],[0x46666,0x14ccc]];
@@ -249,9 +252,9 @@ function drawBike(){
  }else{
   line(pts[5],pts[0],"#151515",2);line(pts[0],pts[1],"#151515",2);
   line(pts[1],pts[2],"#003d78",2);line(pts[2],pts[4],"#003d78",2);
-  line(pts[4],pts[7],"#003d78",2);dot(pts[3].x,pts[3].y,3,"#9c0000");
+  line(pts[4],pts[7],"#003d78",2);ring(pts[3].x,pts[3].y,4,"#9c0000");
  }
- if(settingsState.driverSprite){sprite("s_steering",pts[7].x,pts[7].y,0);sprite("s_steering",pts[6].x,pts[6].y,0)}else{line(pts[7],pts[6],"#303030",2)}
+ sprite("s_steering",pts[7].x,pts[7].y,0);sprite("s_steering",pts[6].x,pts[6].y,0);
  // Original chassis brace and secondary frame triangulation.
  const v=(x,y)=>({x:I32(x),y:I32(y)});
  const q=p[2],front=p[1],rear=p[4],upper=p[3];
