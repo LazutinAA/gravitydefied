@@ -271,7 +271,7 @@ function end(msg){
   restartTimer=setTimeout(()=>{restartTimer=0;if(!running&&!finish.classList.contains("hidden"))reset()},delay);
  }
 }
-function step(){elapsed+=DT;bike.stepAdaptive(DT,keys,trackCollision);const c=bike.center;if(bike.crashed||bike.broken)end("АВАРИЯ");else if(bike.nodes[1].rawX>=track.points[track.finishIndex][0]*2)end("ФИНИШ!");timerEl.textContent=new Date(elapsed*1000).toISOString().slice(14,23)}
+function step(){elapsed+=DT;bike.stepAdaptive(DT,keys,trackCollision);const c=bike.center;if(bike.crashed||bike.broken)end("АВАРИЯ");else if(bike.nodes[1].rawX>=track.points[track.finishIndex][0]*2)end("ФИНИШ!");timerEl.textContent=formatCentiseconds(Math.floor(elapsed*100))}
 function loop(ts){if(!running)return;if(!last)last=ts;acc+=Math.min(.1,(ts-last)/1000);last=ts;while(acc>=DT&&running){step();acc-=DT}draw();if(running)raf=requestAnimationFrame(loop)}
 function setKey(k,v){keys[k]=v;document.querySelectorAll('[data-key="'+k+'"]').forEach(b=>b.classList.toggle("active",v))}
 const map={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"gas",Space:"gas",ArrowDown:"brake"};
