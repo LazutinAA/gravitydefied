@@ -5,11 +5,12 @@ import { createProgress, isGroupUnlocked, isLeagueUnlocked, isTrackUnlocked, com
 import { insertHighScore, formatCentiseconds, normalizePlayerName, migrateLegacyRecords } from "./records.js";
 import { normalizeSettings } from "./settings.js";
 import { normalizeSelection } from "./selection.js";
+import { createLevelEditor } from "./level-editor.js";
 const canvas=document.querySelector("#game"),ctx=canvas.getContext("2d",{alpha:false});
 const menu=document.querySelector("#menu"),finish=document.querySelector("#finish"),pauseEl=document.querySelector("#pause");
 const statusEl=document.querySelector("#status"),timerEl=document.querySelector("#timer");
 const categoryEl=document.querySelector("#category"),levelEl=document.querySelector("#level"),leagueEl=document.querySelector("#league"),bestEl=document.querySelector("#best-record"),playerNameEl=document.querySelector("#player-name"),scoreboardEl=document.querySelector("#scoreboard"),finishScoreboardEl=document.querySelector("#finish-scoreboard");
-const importBtn=document.querySelector("#import-pack"),originalBtn=document.querySelector("#original-pack"),packFile=document.querySelector("#pack-file"),nextBtn=document.querySelector("#next"),clearRecordsBtn=document.querySelector("#clear-records"),resetProgressBtn=document.querySelector("#reset-progress");
+const editorBtn=document.querySelector("#open-editor"),importBtn=document.querySelector("#import-pack"),originalBtn=document.querySelector("#original-pack"),packFile=document.querySelector("#pack-file"),nextBtn=document.querySelector("#next"),clearRecordsBtn=document.querySelector("#clear-records"),resetProgressBtn=document.querySelector("#reset-progress");
 const settingInputs={perspective:document.querySelector("#setting-perspective"),shadows:document.querySelector("#setting-shadows"),driverSprite:document.querySelector("#setting-driver"),bikeSprite:document.querySelector("#setting-bike"),lookAhead:document.querySelector("#setting-lookahead"),vibrate:document.querySelector("#setting-vibrate")};
 const W=480,H=640,DT=1/50,keys={left:false,right:false,gas:false,brake:false};
 let archive,originalArchive=null,track,bike,trackCollision=null,shadowAlpha=0,packId="original",running=false,restartTimer=0,progressState=null,nextTarget=null,elapsed=0,started=false,startGateX=0,acc=0,last=0,raf=0,cameraX=0,cameraY=0;
@@ -103,6 +104,12 @@ function completeTrack(){
  }
  nextBtn.classList.toggle("hidden",!nextTarget);
 }
+const levelEditor=createLevelEditor({onPlay:level=>{
+ packId="editor:"+level.name;archive={groups:[[level]]};
+ categoryEl.value="0";levelEl.replaceChildren(new Option(level.name,"0"));levelEl.value="0";
+ setTrack(level);menu.classList.add("hidden");reset();
+}});
+editorBtn?.addEventListener("click",()=>levelEditor.open());
 function setTrack(t){if(playerNameEl)playerNameEl.value=normalizePlayerName(playerNameEl.value);if(restartTimer)clearTimeout(restartTimer);restartTimer=0;nextTarget=null;nextBtn.classList.add("hidden");track=t;if(!t)return;trackCollision=createTrackCollisionQuery(t.points);shadowAlpha=0;const x=I32(t.startX*2),y=I32(t.startY*2);bike=new MotorcyclePhysics(x,y,{league:Number(leagueEl.value)});startGateX=track.points[track.startIndex][0]*2;started=bike.nodes[1].rawX>=startGateX;elapsed=0;running=false;cameraX=bike.center.x-110;cameraY=bike.center.y;statusEl.textContent=t.name.toUpperCase();timerEl.textContent="00:00.00";showBest();menu.classList.remove("hidden");finish.classList.add("hidden");draw()}
 const I32=n=>n|0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
