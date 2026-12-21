@@ -315,8 +315,8 @@ export class MotorcyclePhysics {
   stepAdaptive(dt,input,groundAt){
     if(this.crashed||this.broken||this.finished)return;
     this.setInput(input);this.time+=dt;this._qvV();this.frontWheelBad=false;
-    let start=0,end=1310,iterations=0;
-    while(start<1310&&iterations++<20&&!this.crashed){
+    let start=0,end=1310;
+    while(start<1310&&!this.crashed){
       this.contactBody=-1;
       this._advance(end-start);
       let collision=this._collide(this.previous,groundAt);
@@ -328,7 +328,7 @@ export class MotorcyclePhysics {
       }
       if(collision===1){
         let passes=0;
-        while(collision===1&&passes++<64&&!this.crashed){
+        while(collision===1&&passes++<256&&!this.crashed){
           this._resolve(this.previous);
           collision=this._collide(this.previous,groundAt);
         }
