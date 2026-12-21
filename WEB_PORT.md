@@ -1,28 +1,37 @@
 # Browser port status
 
-This branch starts the browser implementation in `web/`.
+The browser implementation is under `web/`.
 
-## Current state
+## Implemented
 
-- Responsive Canvas shell and classic-style title/menu.
-- Keyboard and multitouch input plumbing.
-- Fixed 16.16 arithmetic helpers based on the original `FPMath.java` representation.
-- Original MRG header and track-record parser, including CP1251 names and delta/escape-coded points.
-- Track selection and rendering from the original `assets/levels.mrg` archive.
-- Fixed 16.16 arithmetic helper module and Node tests.
-- Verified the repository's original 5,123-byte MRG archive: 3 groups, 10 tracks per group, all 30 records parse to their expected byte boundaries, preserving the original monotonic-point filtering.
-- Provisional bike simulation and responsive keyboard/touch controls.
+- Responsive Canvas shell, original Gravity Defied logo and original bike/flag PNG sprites.
+- Keyboard and multitouch controls, level selector and timer.
+- Original MRG archive header and track-record decoder (CP1251 names, big-endian offsets, delta and escape-coded points).
+- Original point packing/filtering semantics from `Level.unpackInt()` and `Level.addPoint()`.
+- Fixed 16.16 arithmetic primitives, including the original `Physics._doIII()` length approximation.
+- The checked-in `assets/levels.mrg` archive was parsed independently: 3 groups, 10 tracks each, all 30 records end at the expected byte offsets.
 
-## Fidelity warning
+## Not yet faithful / release blockers
 
-This is **not yet a faithful playable port**. The current chassis motion is a temporary preview, not a translation of `Physics.java`; the sample terrain is not decoded from `assets/levels.mrg`. Do not describe this build as an exact Gravity Defied clone yet.
+- Bike movement, balance, suspension, wheel contact, collision response, crashes and finish-state timing are still a provisional browser simulation. They are **not** a translation of `Physics.java`.
+- Track rendering currently draws the original track polylines, but does not yet reproduce the Android renderer's perspective, shadow and camera calculations.
+- Rider and bike sprites are reused from the original asset set, but their articulation, rotations, layering and animation are not yet matched to `GameView.java`.
+- The original menu, leagues, saved progress, level records and user-installed MRG packs are not yet implemented.
 
 ## Next implementation steps
 
-1. Port `FPMath.java` exactly, including Java 32-bit overflow semantics.
-2. Translate the complete `Physics.java` integrator and collision handling, preserving fixed timestep and state transitions.
-3. Port `Reader.java`, `LevelHeader.java`, `Level.java`, and `Loader.java`; decode the original MRG level archive.
-4. Recreate original rendering/assets and menu flow.
-5. Build deterministic comparison fixtures against the Android implementation and tune browser input latency.
+1. Port the original `Physics.java` state integrator, all six body/wheel nodes, constraints and collision solver without replacing its fixed-point arithmetic with floating-point approximations.
+2. Port `Loader._anvI()` and level geometry queries so wheel contacts use the same collision classification as Android.
+3. Match camera/perspective/shadow and sprite articulation from `GameView.java`.
+4. Port original input mapping, restart/finish transitions, leagues and progress.
+5. Add deterministic fixtures comparing per-tick state against the Android engine before calling the browser port faithful.
 
-Run locally with any static HTTP server, e.g. `python3 -m http.server 8080` from the repository root, then open `/web/`.
+## Run
+
+From the repository root:
+
+```sh
+python3 -m http.server 8080
+```
+
+Open `http://localhost:8080/web/`. Node tests: `npm run test:web`.
