@@ -43,7 +43,7 @@ function showBest(){
 function saveHighScore(){
  const records=readRecords(),key=currentTrackKey(),table=records[key]||{},league=String(leagueEl.value),old=table[league]||[];
  const name=normalizePlayerName(playerNameEl?.value),time=Math.max(1,Math.round(elapsed*100));
- const next=insertHighScore(old,name,time),inserted=next.some(x=>x.time===time&&x.name===name)&&!old.some(x=>x.time===time);
+ const rank=old.findIndex(x=>x.time>time),position=rank<0?old.length:rank,inserted=position<3,next=insertHighScore(old,name,time);
  if(inserted){table[league]=next;records[key]=table;try{localStorage.setItem(recordKey,JSON.stringify(records))}catch{}}
  showBest();return inserted;
 }
