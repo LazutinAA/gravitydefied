@@ -13,7 +13,7 @@ jobs:
         with:
           node-version: "20"
       - name: Extract the first original MRG track
-        run: node reference/extract-original-track.js > /tmp/original-track-0.csv && cat /tmp/original-track-0.csv
+        run: node reference/extract-original-track.js > /tmp/original-track-0.csv && diff -u reference/fixtures/original-track-0.csv /tmp/original-track-0.csv
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -40,3 +40,8 @@ jobs:
             java -cp /tmp/gd-reference org.happysanta.gd.Game.ReferenceMain "$league" 60 0x200000 0x300000 curve
           done > /tmp/gd-java-curve.jsonl
           diff -u reference/fixtures/physics-curve-60.jsonl /tmp/gd-java-curve.jsonl
+
+          for league in 0 1 2 3; do
+            java -cp /tmp/gd-reference org.happysanta.gd.Game.ReferenceMain "$league" 60 0 0 original
+          done > /tmp/gd-java-original-track-0.jsonl
+          cat /tmp/gd-java-original-track-0.jsonl
