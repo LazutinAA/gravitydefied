@@ -32,3 +32,27 @@ test("brake clears motor torque", () => {
   bike.step(1 / 60, { brake: true }, noTrack);
   assert.equal(bike.cI, 0);
 });
+
+const fp = (a,b) => Number((BigInt(a|0)*BigInt(b|0))>>16n)|0;
+function flatGround(x,rawY,radius,kind,vx,vy){
+  const y=(rawY>>1)-0x10000;
+  const r=[0x1c000,0x10000,0x8000][kind]||0x10000;
+  const outer=fp((r+19660)>>1,(r+19660)>>1);
+  const inner=fp((r-19660)>>1,(r-19660)>>1);
+  const distance=fp(y,y);
+  if(distance<inner&&vy<0)return {type:0,nx:0,ny:65536};
+  if(distance<outer&&vy<0)return {type:1,nx:0,ny:65536};
+  return {type:2,nx:0,ny:0};
+}
+
+test("terrain contacts keep the fixed-point state finite", () => {
+  const bike = new MotorcyclePhysics(0, 0x300000);
+  for (let i = 0; i < 600 && !bike.crashed; i++) {
+    bike.step(1 / 60, {}, flatGround);
+    for (const body of bike.bodies) {
+      const n = body.nodes[5];
+      assert.ok(Number.isFinite(n.x) && Number.isFinite(n.y));
+      assert.ok(Number.isFinite(n.ex) && Number.isFinite(n.dy));
+    }
+  }
+});
