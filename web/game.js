@@ -29,10 +29,35 @@ function resize(){const d=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingCl
 function point(x,y){return {x:(x-cameraX)+110,y:470-(y-cameraY)}}
 function lineTrack(){
  const p=track?.points;if(!p?.length)return;
- const first=point(px(p[0][0]),px(p[0][1]));
- ctx.beginPath();ctx.moveTo(first.x,first.y);
- for(let i=1;i<p.length;i++){const q=point(px(p[i][0]),px(p[i][1]));ctx.lineTo(q.x,q.y)}
+ const left=(cameraX-110)*8192,right=(cameraX+370)*8192;
+ let lo=0,hi=p.length-1;
+ while(lo<hi){const m=(lo+hi)>>1;if(p[m][0]<left)lo=m+1;else hi=m;}
+ const from=Math.max(0,lo-1);
+ ctx.beginPath();
+ const first=point(px(p[from][0]),px(p[from][1]));ctx.moveTo(first.x,first.y);
+ for(let i=from+1;i<p.length&&p[i-1][0]<=right;i++){
+  const q=point(px(p[i][0]),px(p[i][1]));ctx.lineTo(q.x,q.y);
+ }
  ctx.lineJoin="round";ctx.lineCap="round";ctx.strokeStyle="#00ff00";ctx.lineWidth=2;ctx.stroke();
+}
+function perspectiveTrack(){
+ if(!track?.points?.length||!bike)return;
+ const p=track.points,body=bike.nodes[0],cx=body.rawX>>1,cy=body.rawY>>1;
+ const left=(cameraX-110)*8192,right=(cameraX+370)*8192;
+ let index=0;while(index<p.length-1&&p[index][0]<=left)index++;if(index>0)index--;
+ const vector=(point)=>{const dx=cx-point[0],dy=cy+0x320000-point[1],d=fpLen(dx,dy)>>2||1;return {x:fpDiv(dx,d),y:fpDiv(dy,d)}};
+ let offset=vector(p[index]);
+ ctx.strokeStyle="#00aa00";ctx.lineWidth=1;
+ for(let i=index;i<p.length-1;i++){
+  const next=vector(p[i+1]);
+  const a=point((p[i][0]+offset.x)/8192,(p[i][1]+offset.y)/8192);
+  const b=point((p[i+1][0]+next.x)/8192,(p[i+1][1]+next.y)/8192);
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+  const base=point(px(p[i][0]),px(p[i][1]));
+  ctx.beginPath();ctx.moveTo(base.x,base.y);ctx.lineTo(a.x,a.y);ctx.stroke();
+  offset=next;
+  if(p[i][0]>right)break;
+ }
 }
 function flag(x,y,kind,label){const p=point(x,y),frame=Math.floor(performance.now()/90)%4,index=(kind==="start"?[2,0,1,0]:[4,3,5,3])[frame],img=sprites["s_flag_"+kind+index];if(img?.complete&&img.naturalWidth)ctx.drawImage(img,p.x-3,p.y-26);else{ctx.strokeStyle="#39413e";ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x,p.y-40);ctx.stroke()}ctx.fillStyle="#28312e";ctx.font="10px Arial";ctx.fillText(label,p.x+4,p.y+13)}
 function drawBike(){
@@ -124,7 +149,7 @@ function drawBike(){
  line(i5,k6,"#444",1);line(k6,k7,"#444",1);line(i7,k7,"#444",1);
  ctx.restore();
 
-}function draw(){ctx.fillStyle="#dce4e2";ctx.fillRect(0,0,W,H);ctx.fillStyle="#cbd7d4";for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(i*76+20,110+(i%3)*24,34,0,7);ctx.fill()}if(!track)return;const sx=track.points[track.startIndex],ex=track.points[track.finishIndex];const targetX=Math.max(px(track.points[0][0])-110,Math.min(px(track.points.at(-1)[0])-370,bike?bike.center.x-110:cameraX));cameraX+=(targetX-cameraX)*0.125;const targetY=bike?bike.center.y:cameraY;cameraY+=(targetY-cameraY)*0.125;lineTrack();drawBike();if(sx)flag(px(sx[0]),px(sx[1]),"start","START");if(ex)flag(px(ex[0]),px(ex[1]),"finish","FINISH");const span=Math.max(1,startPx(track.finishX)-startPx(track.startX));const progress=clamp((bike.center.x-startPx(track.startX))/span,0,1);ctx.fillStyle="#c4c4c4";ctx.fillRect(0,0,W,3);ctx.fillStyle="#29aa27";ctx.fillRect(0,0,W*progress,3)}
+}function draw(){ctx.fillStyle="#dce4e2";ctx.fillRect(0,0,W,H);ctx.fillStyle="#cbd7d4";for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(i*76+20,110+(i%3)*24,34,0,7);ctx.fill()}if(!track)return;const sx=track.points[track.startIndex],ex=track.points[track.finishIndex];const targetX=Math.max(px(track.points[0][0])-110,Math.min(px(track.points.at(-1)[0])-370,bike?bike.center.x-110:cameraX));cameraX+=(targetX-cameraX)*0.125;const targetY=bike?bike.center.y:cameraY;cameraY+=(targetY-cameraY)*0.125;perspectiveTrack();drawBike();lineTrack();if(sx)flag(px(sx[0]),px(sx[1]),"start","START");if(ex)flag(px(ex[0]),px(ex[1]),"finish","FINISH");const span=Math.max(1,startPx(track.finishX)-startPx(track.startX));const progress=clamp((bike.center.x-startPx(track.startX))/span,0,1);ctx.fillStyle="#c4c4c4";ctx.fillRect(0,0,W,3);ctx.fillStyle="#29aa27";ctx.fillRect(0,0,W*progress,3)}
 function reset(){if(!track)return;const x=I32(track.startX*2),y=I32(track.startY*2);bike=new MotorcyclePhysics(x,y);elapsed=0;acc=0;last=0;running=true;menu.classList.add("hidden");finish.classList.add("hidden");cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 function end(msg){
  running=false;statusEl.textContent=msg;finish.querySelector("b").textContent=msg;
