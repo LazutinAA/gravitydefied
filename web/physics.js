@@ -214,23 +214,22 @@ export class MotorcyclePhysics {
     }
   }
   _collide(slot,groundAt){
-    let result=2,hit=-1;
-    const wheels=this.bodies[5].nodes[slot];
-    let minX=Math.min(this._state(1,slot).x,this._state(2,slot).x,wheels.x)-RADII[0];
-    let maxX=Math.max(this._state(1,slot).x,this._state(2,slot).x,wheels.x)+RADII[0];
-    const range=groundAt.range?.(minX,maxX,wheels.y);
-    this._collisionRange=range||null;
+    let result=2;
+    const front=this._state(1,slot),rear=this._state(2,slot);
+    const dx=I(front.x-rear.x),dy=I(front.y-rear.y),d=len(dx,dy)||1;
+    const offsetX=-div(dy,d),offsetY=div(dx,d);
     for(let i=0;i<6;i++){
       if(i===3||i===4)continue;
-      const n=this._state(i,slot),r=this.bodies[i].radius;
-      const q=groundAt(n.x,n.y,r,this.bodies[i].kind,n.ex,n.dy);
+      const n=this._state(i,slot);
+      if(i===0){n.x=I(n.x+offsetX);n.y=I(n.y+offsetY);}
+      const q=groundAt(n.x,n.y,this.bodies[i].radius,this.bodies[i].kind,n.ex,n.dy);
+      if(i===0){n.x=I(n.x-offsetX);n.y=I(n.y-offsetY);}
       if(!q||q.type===2)continue;
-      this.normalX=q.nx|0;this.normalY=q.ny|0;
+      this.normalX=q.nx|0;this.normalY=q.ny|0;this.contactBody=i;
       if(i===5)this.crashed=true;
       if(i===1)this.frontWheelBad=true;
-      this.contactBody=i;
-      if(q.type===0){result=0;break;}
-      if(q.type===1)result=1;
+      if(q.type===1){result=1;continue;}
+      result=0;break;
     }
     return result;
   }
