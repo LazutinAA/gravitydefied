@@ -189,18 +189,27 @@ export class MotorcyclePhysics {
     }
     return result;
   }
-  _resolve(slot,groundAt){
+  _resolve(slot){
     if(this.contactBody<0)return;
-    const n=this._state(this.contactBody,slot),body=this.bodies[this.contactBody];
+    const body=this.bodies[this.contactBody],n=this._state(this.contactBody,slot);
     n.x=I(n.x+mul(this.normalX,3276));n.y=I(n.y+mul(this.normalY,3276));
-    let nx=this.normalX,ny=this.normalY,d=len(nx,ny)||1;
-    nx=div(nx,d);ny=div(ny,d);
+    let i1,j1,l1,i2,j2;
+    if(this.input.brake&&(this.contactBody===2||this.contactBody===1)&&n.spin<6553){
+      i1=45875-26214;j1=13107;l1=39321;i2=26214-26214;j2=26214-26214;
+    }else{
+      i1=45875;j1=13107;l1=39321;i2=32768;j2=32768;
+    }
+    const normalLength=len(this.normalX,this.normalY)||1;
+    const nx=div(this.normalX,normalLength),ny=div(this.normalY,normalLength);
     const vx=n.ex,vy=n.dy;
-    const normal=I(mul(vx,nx)+mul(vy,ny));
-    const tangent=I(mul(vx,-ny)+mul(vy,nx));
-    const restitution=0x1999,friction=0x3333;
-    const vn=mul(normal,restitution),vt=mul(tangent,friction);
-    n.ex=I(mul(-ny,vt)+mul(nx,vn));n.dy=I(mul(nx,vt)+mul(ny,vn));
+    const j3=-I(mul(vx,nx)+mul(vy,ny));
+    const k3=-I(mul(vx,-ny)+mul(vy,nx));
+    const l3=I(mul(i1,n.spin)-mul(j1,div(mul(k3,body.radius),1)));
+    const i4=I(mul(i2,k3)-mul(l1,mul(n.spin,body.radius)));
+    const j4=-mul(j2,j3);
+    const k4=mul(-i4,-ny),l4=mul(-i4,nx);
+    const i5=mul(-j4,nx),j5=mul(-j4,ny);
+    n.spin=l3;n.ex=I(k4+i5);n.dy=I(l4+j5);
   }
   snapshot(){
     for(const b of this.bodies){const a=b.nodes[this.index],n=b.nodes[5];
@@ -214,7 +223,7 @@ export class MotorcyclePhysics {
     this.frontWheelBad=false;this.contactBody=-1;
     this._advance(tick);
     const collision=this._collide(this.previous,groundAt);
-    if(collision===0||collision===1)this._resolve(this.previous,groundAt);
+    if(collision===0||collision===1)this._resolve(this.previous);
     this.index=this.previous;this.previous=this.index===0?1:0;
     this.snapshot();
     const left=this._state(1,this.backup),right=this._state(2,this.backup);
