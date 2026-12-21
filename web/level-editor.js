@@ -1,12 +1,14 @@
-const STORAGE_KEY="gravity-defied-custom-levels-v1";
+const STORAGE_KEY="gravity-defied-custom-levels-v2";
 const SCALE=8192;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function normalizeLevel(raw){
+export function normalizeLevel(raw){
  if(!raw||!Array.isArray(raw.points)||raw.points.length<2)throw new Error("В уровне должно быть минимум две точки");
- const points=raw.points.map(p=>{if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite))throw new Error("Некорректная точка");return [Math.round(p[0]),Math.round(p[1])]});
+ const points=raw.points.map(p=>{if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite))throw new Error("Некорректная точка");const x=Math.round(p[0]),y=Math.round(p[1]);if(x< -0x7fffffff||x>0x7fffffff||y< -0x80000000||y>0x7fffffff)throw new Error("Координаты вне диапазона");return [x,y]});
  for(let i=1;i<points.length;i++)if(points[i][0]<=points[i-1][0])throw new Error("Точки трассы должны идти слева направо с возрастающим X");
  const startIndex=clamp(Math.round(raw.startIndex??0),0,points.length-2),finishIndex=clamp(Math.round(raw.finishIndex??points.length-1),startIndex+1,points.length-1);
- return {name:String(raw.name||"МОЯ ТРАССА").slice(0,32),points,startIndex,finishIndex,startX:Math.round(points[startIndex][0]/2),startY:Math.round(points[startIndex][1]/2),finishX:Math.round(points[finishIndex][0]/SCALE),finishY:Math.round(points[finishIndex][1]/SCALE)};
+ const startX=startIndex>0?points[startIndex-1][0]:points[0][0]-1;
+ const finishX=points[finishIndex-1][0];
+ return {schemaVersion:2,name:String(raw.name||"МОЯ ТРАССА").slice(0,32),points,startIndex,finishIndex,startX,startY:points[startIndex][1],finishX,finishY:points[finishIndex][1]};
 }
 function loadSaved(){try{const x=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(x)?x.map(normalizeLevel):[]}catch{return []}}
 export function createLevelEditor({onPlay}){
@@ -20,7 +22,8 @@ export function createLevelEditor({onPlay}){
  const canvas=root.querySelector("canvas"),ctx=canvas.getContext("2d"),name=root.querySelector("[data-name]"),status=root.querySelector("[data-status]"),levelSelect=root.querySelector("[data-level]"),file=root.querySelector("[data-file]");
  let points=[],startIndex=0,finishIndex=1,selected=-1,mode="select",drag=-1,levels=loadSaved();
  const say=t=>status.textContent=t;
- const world=(x,y)=>[Math.round(x*2),Math.round((520-y)*2)];
+ export function screenToWorld(x,y){return [Math.round(x*SCALE),Math.round((520-y)*SCALE)]}
+ const world=screenToWorld;
  function fresh(){points=[world(80,360),world(280,320),world(500,390),world(720,300),world(920,350)];startIndex=0;finishIndex=points.length-1;selected=-1;name.value="МОЯ ТРАССА";render()}
  function screenPoint(p){return [p[0]/SCALE,520-p[1]/SCALE]}
  function render(){
