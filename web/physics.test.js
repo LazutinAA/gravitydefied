@@ -112,11 +112,15 @@ test("suspension and chassis coefficients match original Physics.setLeague", () 
   for (let league=0; league<4; league++) {
     const bike=new MotorcyclePhysics(0,0x300000,{league});
     for (const [key,value] of Object.entries(expected[league])) assert.equal(bike[key],value,league+":"+key);
-    assert.equal(bike.anchors[0][0],expected[league].qI);
-    assert.equal(bike.anchors[0][2],0x40000);
-    assert.equal(bike.anchors[5][2],fp(0x40000,45875));
-    assert.equal(bike.anchors[5][0],fp(expected[league].qI,6553));
-    assert.equal(bike.anchors[7][0],fp(expected[league].qI,0x11999));
+    const q=expected[league].qI;
+    const lengths=[q,q,q,q,q,fp(q,6553),fp(q,6553),fp(q,0x11999),fp(q,0x11999),fp(q,0x11999)];
+    const damping=[0x40000,0x40000,0x40000,0x40000,0x40000,fp(0x40000,45875),0x40000,0x40000,0x40000,0x40000];
+    const rest=[0x38000,0x38000,0x39b05,0x39b05,0x40000,0x35aa6,0x35aa6,0x2d413,0x2d413,0x50000];
+    for(let i=0;i<10;i++){
+      assert.equal(bike.anchors[i][0],lengths[i],league+":anchor length "+i);
+      assert.equal(bike.anchors[i][1],rest[i],league+":anchor rest "+i);
+      assert.equal(bike.anchors[i][2],damping[i],league+":anchor damping "+i);
+    }
   }
 });
 
