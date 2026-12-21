@@ -22,7 +22,7 @@ export function createLevelEditor({onPlay}){
  const say=t=>status.textContent=t;
  const world=(x,y)=>[Math.round(x*2),Math.round((520-y)*2)];
  function fresh(){points=[world(80,360),world(280,320),world(500,390),world(720,300),world(920,350)];startIndex=0;finishIndex=points.length-1;selected=-1;name.value="МОЯ ТРАССА";render()}
- function screenPoint(p){return [p[0]/2,520-p[1]/2]}
+ function screenPoint(p){return [p[0]/SCALE,520-p[1]/SCALE]}
  function render(){
   ctx.fillStyle="#dce4e2";ctx.fillRect(0,0,1000,520);ctx.strokeStyle="#c1ceca";ctx.lineWidth=1;
   for(let x=0;x<1000;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,520);ctx.stroke()}
