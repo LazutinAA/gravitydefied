@@ -219,7 +219,7 @@ export class MotorcyclePhysics {
     this.snapshot();
     const left=this._state(1,this.backup),right=this._state(2,this.backup);
     this.speed=(left.ex+right.ex)*4/65535;
-    if(this.crashed||this.frontWheelBad)this.crashed=true;
+    if(this.crashed)this.crashed=true;
     return {x:this.center.x,y:this.center.y,angle:this.angle,speed:this.speed,crashed:this.crashed};
   }
 }
