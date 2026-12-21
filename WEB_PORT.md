@@ -1,33 +1,31 @@
 # Browser port status
 
-The browser implementation is under `web/`.
+The browser implementation lives in `web/` and runs against the original repository assets.
 
 ## Implemented
 
-- Responsive Canvas shell, original Gravity Defied logo and original bike/flag PNG sprites.
-- Keyboard and multitouch controls, level selector and timer.
-- Original MRG archive header and track-record decoder (CP1251 names, big-endian offsets, delta and escape-coded points).
-- Original point packing/filtering semantics from `Level.unpackInt()` and `Level.addPoint()`.
-- Start/finish marker point selection copied from `Loader.load()`; start/finish world coordinates use the same 1/8192 scale implied by the Android camera transform.
-- Fixed 16.16 arithmetic primitives, including the original `Physics._doIII()` length approximation.
-- The checked-in `assets/levels.mrg` archive was parsed independently: 3 groups, 10 tracks each, all 30 records end at the expected byte offsets.
+- Responsive browser shell, keyboard and multitouch controls, level selection, timer, restart and finish/crash overlays.
+- Original MRG archive decoding: CP1251 names, big-endian offsets, delta/escape point encoding, and all 30 original tracks.
+- Original point packing/filtering and start/finish marker selection.
+- Fixed-point 16.16 helpers with Java-style signed 32-bit conversion and the original `Physics._doIII()` length approximation.
+- Motorcycle state storage follows the original `Physics.m_Hak[6]` / `k.m_ifan[6]` layout: six body elements, each with six state slots.
+- Fixed-point body initialization, mass coefficients, structural constraint anchors, two-buffer integration, wheel angular state, terrain closest-point classification and a first port of collision impulse response.
+- Two smaller fixed-point integration substeps per browser frame are currently used to keep the port numerically stable while the original adaptive collision loop is being completed.
+- Installable/offline PWA shell with a service worker and cached original track/sprite assets.
+- GitHub Actions runs syntax checks and Node tests against the original MRG archive and physics fixtures.
 
-## Not yet faithful / release blockers
+## Remaining work before calling it a faithful full port
 
-- Bike movement, balance, suspension, wheel contact, collision response, crashes and finish-state timing are still a provisional browser simulation. They are **not** a translation of `Physics.java`.
-- Track rendering currently draws the original track polylines, but does not yet reproduce the Android renderer's perspective, shadow and camera calculations.
-- Rider and bike sprites are reused from the original asset set, but their articulation, rotations, layering and animation are not yet matched to `GameView.java`.
-- The original menu, leagues, saved progress, level records and user-installed MRG packs are not yet implemented.
+- Finish the exact input/lean/brake/wheel-torque logic (`_pvV`, `_qvV`) and adaptive collision/substep solver (`_uII`), including all collision edge cases.
+- Complete and validate the `Loader._anvI()` collision classification over all nearby track segments and the exact `_caIV()` collision response against Android reference states.
+- Port finish/crash state transitions, camera follow and perspective/shadow calculations.
+- Replace the temporary bike drawing with the complete `Physics._ifiV()` / `GameView` sprite articulation, rotations, layering and wheel animation.
+- Recreate the original menu, league selection, saved progress/records and custom MRG pack handling.
+- Add deterministic state-by-state fixtures captured from the original Android engine across multiple tracks, inputs and collisions. Current tests establish numerical sanity, not full Android parity.
 
-## Next implementation steps
+The current browser build is an actively tested work-in-progress. It is not yet a complete or verified one-to-one copy of the Android game.
 
-1. Port the original `Physics.java` state integrator, all six body/wheel nodes, constraints and collision solver without replacing its fixed-point arithmetic with floating-point approximations.
-2. Port `Loader._anvI()` and level geometry queries so wheel contacts use the same collision classification as Android.
-3. Match camera/perspective/shadow and sprite articulation from `GameView.java`.
-4. Port original input mapping, restart/finish transitions, leagues and progress.
-5. Add deterministic fixtures comparing per-tick state against the Android engine before calling the browser port faithful.
-
-## Run
+## Run locally
 
 From the repository root:
 
@@ -35,4 +33,10 @@ From the repository root:
 python3 -m http.server 8080
 ```
 
-Open `http://localhost:8080/web/`. Node tests: `npm run test:web`.
+Open `http://localhost:8080/web/`.
+
+Run tests with:
+
+```sh
+npm run test:web
+```
