@@ -13,7 +13,7 @@ function makeArchive() {
   i32(0); i32(0);
   const pointer = bytes.length;
   // Patch the pointer field in the header.
-  const p = Buffer.alloc(4); p.writeInt32BE(pointer); Buffer.from(bytes).set(p, 4);
+  const p = Buffer.alloc(4); p.writeInt32BE(pointer); for (let j = 0; j < 4; j++) bytes[4 + j] = p[j];
   u8(0); i32(10); i32(20); i32(100); i32(20); i16(3);
   i32(0); i32(0); u8(5); u8(2); u8(0xff); i32(30); i32(40);
   return Uint8Array.from(bytes).buffer;
