@@ -56,4 +56,4 @@ jobs:
           for league in 0 1 2 3; do
             java -cp /tmp/gd-reference org.happysanta.gd.Game.ReferenceMain "$league" 120 0 0 original 80
           done > /tmp/gd-java-original-track-0-gas80-120.jsonl
-          cat /tmp/gd-java-original-track-0-gas80-120.jsonl
+          diff -u reference/fixtures/physics-original-track-0-gas80-120.jsonl /tmp/gd-java-original-track-0-gas80-120.jsonl
