@@ -182,10 +182,11 @@ export class MotorcyclePhysics {
     const tick=1310,slot=this.index,other=this.previous;
     this.frontWheelBad=false;this.contactBody=-1;
     const lean=(this.input.right?1:0)-(this.input.left?1:0);
-    if(lean){const body=this._state(0,slot);body.ax=I(body.ax+lean*1800);}
-    if(this.input.gas){for(const i of [1,2,0])this._state(i,slot).ax=I(this._state(i,slot).ax+ (i===1?0x5000:0x2800));}
-    if(this.input.brake){for(const i of [1,2,0])this._state(i,slot).ax=I(this._state(i,slot).ax-(i===1?0x7000:0x3800));}
     this._forces(slot);
+    // Drive/brake inputs are applied to the wheel hubs in fixed-point units.
+    if(this.input.gas){for(const i of [1,2]){const w=this._state(i,slot);w.ax=I(w.ax+0x3800);}}
+    if(this.input.brake){for(const i of [1,2]){const w=this._state(i,slot);w.ax=I(w.ax-0x5000);}}
+    if(lean){const rider=this._state(0,slot);rider.ax=I(rider.ax+lean*0x900);}
     this._integrate(slot,other,tick);
     this._combine(slot,slot,other);
     const collision=this._collide(slot,groundAt);
