@@ -52,7 +52,7 @@ export function createLevelEditor({onPlay}){
    if(action==="close"){root.classList.add("hidden");return}
    if(action==="new"){fresh();say("Новая трасса");return}
    if(action==="select")mode="select";if(action==="start"||action==="finish")mode=action;
-   if(action==="delete"&&selected>=0){if(points.length<=3)throw new Error("Нужно оставить минимум три точки");points.splice(selected,1);if(selected<=startIndex)startIndex=Math.max(0,startIndex-1);if(selected<=finishIndex)finishIndex=Math.max(startIndex+1,finishIndex-1);selected=-1;render()}
+   if(action==="delete"&&selected>=0){if(points.length<=3)throw new Error("Нужно оставить минимум три точки");points.splice(selected,1);if(selected<=startIndex)startIndex=Math.max(1,startIndex-1);if(selected<=finishIndex)finishIndex=Math.max(startIndex+1,finishIndex-1);selected=-1;render()}
    if(action==="save"){const l=snapshot(),i=levels.findIndex(x=>x.name===l.name);if(i>=0)levels[i]=l;else levels.push(l);localStorage.setItem(STORAGE_KEY,JSON.stringify(levels));refreshSaved();levelSelect.value=String(i>=0?i:levels.length-1);say("Сохранено в этом браузере")}
    if(action==="play"){const l=snapshot();root.classList.add("hidden");onPlay(l)}
    if(action==="export"){download(snapshot(),(name.value||"level").replace(/[^\w-]+/g,"_")+".json");say("JSON экспортирован")}
