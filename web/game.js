@@ -18,7 +18,7 @@ let archive,originalArchive=null,track,bike,trackCollision=null,shadowAlpha=0,pa
 const px=n=>n>>13, startPx=n=>n/8192;
 const sprites={};
 for(const name of ["s_wheel1","s_wheel2","s_bluearm","s_bluebody","s_blueleg","s_engine","s_fender","s_helmet","s_steering","s_flag_start0","s_flag_start1","s_flag_start2","s_flag_finish0","s_flag_finish1","s_flag_finish2"]){
- const img=new Image();img.src="../res/drawable-hdpi/"+name+".png";img.onload=draw;sprites[name]=img;
+ const img=new Image();img.src="./res/drawable-hdpi/"+name+".png";img.onload=draw;sprites[name]=img;
 }
 const recordKey="gravity-defied-records-v2";
 const progressKey="gravity-defied-progress-v1";
@@ -333,7 +333,7 @@ packFile.addEventListener("change",async()=>{
 document.querySelector("#restart").addEventListener("click",reset);
 document.querySelector("#back").addEventListener("click",()=>{if(restartTimer)clearTimeout(restartTimer);restartTimer=0;running=false;menu.classList.remove("hidden");finish.classList.add("hidden")});
 categoryEl.addEventListener("change",()=>{fillTracks();setTrack(selected());saveSelection()});levelEl.addEventListener("change",()=>{setTrack(selected());saveSelection()});leagueEl.addEventListener("change",()=>{setTrack(selected());saveSelection()});
-(async()=>{try{statusEl.textContent="ЗАГРУЗКА УРОВНЕЙ…";archive=await loadMrg("../assets/levels.mrg");originalArchive=archive;categoryEl.replaceChildren();["Лёгкие","Средние","Сложные"].forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;categoryEl.append(o)});applyProgress();categoryEl.value=String(savedSelection.group);fillTracks();levelEl.value=String(savedSelection.track);leagueEl.value=String(savedSelection.league);setTrack(selected());document.querySelector("#pack-info").textContent=archive.groups.reduce((n,g)=>n+g.length,0)+" ОРИГИНАЛЬНЫХ ТРАСС ИЗ MRG"}catch(e){statusEl.textContent="ОШИБКА";document.querySelector(".overlay p").textContent=e.message;console.error(e)}})();
+(async()=>{try{statusEl.textContent="ЗАГРУЗКА УРОВНЕЙ…";archive=await loadMrg("./assets/levels.mrg");originalArchive=archive;categoryEl.replaceChildren();["Лёгкие","Средние","Сложные"].forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;categoryEl.append(o)});applyProgress();categoryEl.value=String(savedSelection.group);fillTracks();levelEl.value=String(savedSelection.track);leagueEl.value=String(savedSelection.league);setTrack(selected());document.querySelector("#pack-info").textContent=archive.groups.reduce((n,g)=>n+g.length,0)+" ОРИГИНАЛЬНЫХ ТРАСС ИЗ MRG"}catch(e){statusEl.textContent="ОШИБКА";document.querySelector(".overlay p").textContent=e.message;console.error(e)}})();
 new ResizeObserver(resize).observe(canvas);resize();
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
