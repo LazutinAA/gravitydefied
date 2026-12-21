@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:web": "node --test web/*.test.js"
+    "test:web": "node --check web/game.js && node --check web/levels.js && node --check web/fpmath.js && node --test web/*.test.js"
   }
 }
