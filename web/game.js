@@ -7,7 +7,7 @@ const statusEl=document.querySelector("#status"),timerEl=document.querySelector(
 const categoryEl=document.querySelector("#category"),levelEl=document.querySelector("#level"),bestEl=document.querySelector("#best-record");
 const importBtn=document.querySelector("#import-pack"),originalBtn=document.querySelector("#original-pack"),packFile=document.querySelector("#pack-file");
 const W=480,H=640,DT=1/50,keys={left:false,right:false,gas:false,brake:false};
-let archive,originalArchive=null,track,bike,trackCollision=null,shadowAlpha=0,packId="original",running=false,elapsed=0,acc=0,last=0,raf=0,cameraX=0,cameraY=0;
+let archive,originalArchive=null,track,bike,trackCollision=null,shadowAlpha=0,packId="original",running=false,restartTimer=0,elapsed=0,acc=0,last=0,raf=0,cameraX=0,cameraY=0;
 // Physics initializes body coordinates as startX << 1; GameView renders them in 1/16384 units.
 const px=n=>n>>13, startPx=n=>n/8192;
 const sprites={};
@@ -22,7 +22,7 @@ function showBest(){const best=readRecords()[currentLevelKey()];if(bestEl)bestEl
 function groups(){return archive?.groups||[]}
 function fillTracks(){levelEl.replaceChildren();(groups()[+categoryEl.value]||[]).forEach((t,i)=>{const o=document.createElement("option");o.value=i;o.textContent=t.name;levelEl.append(o)})}
 function selected(){return groups()[+categoryEl.value]?.[+levelEl.value]}
-function setTrack(t){track=t;if(!t)return;trackCollision=createTrackCollisionQuery(t.points);shadowAlpha=0;const x=I32(t.startX*2),y=I32(t.startY*2);bike=new MotorcyclePhysics(x,y);elapsed=0;running=false;cameraX=bike.center.x-110;cameraY=bike.center.y;statusEl.textContent=t.name.toUpperCase();timerEl.textContent="00:00.00";showBest();menu.classList.remove("hidden");finish.classList.add("hidden");draw()}
+function setTrack(t){if(restartTimer)clearTimeout(restartTimer);restartTimer=0;track=t;if(!t)return;trackCollision=createTrackCollisionQuery(t.points);shadowAlpha=0;const x=I32(t.startX*2),y=I32(t.startY*2);bike=new MotorcyclePhysics(x,y);elapsed=0;running=false;cameraX=bike.center.x-110;cameraY=bike.center.y;statusEl.textContent=t.name.toUpperCase();timerEl.textContent="00:00.00";showBest();menu.classList.remove("hidden");finish.classList.add("hidden");draw()}
 const I32=n=>n|0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fpLen=fpLength;
@@ -183,7 +183,7 @@ function drawBike(){
  ctx.restore();
 
 }function draw(){ctx.fillStyle="#dce4e2";ctx.fillRect(0,0,W,H);ctx.fillStyle="#cbd7d4";for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(i*76+20,110+(i%3)*24,34,0,7);ctx.fill()}if(!track)return;const sx=track.points[track.startIndex],ex=track.points[track.finishIndex];const targetX=Math.max(px(track.points[0][0])-110,Math.min(px(track.points.at(-1)[0])-370,bike?bike.center.x-110:cameraX));cameraX+=(targetX-cameraX)*0.125;const targetY=bike?bike.center.y:cameraY;cameraY+=(targetY-cameraY)*0.125;perspectiveTrack();drawShadow();drawBike();lineTrack();if(sx)flag(px(sx[0]),px(sx[1]),"start","START");if(ex)flag(px(ex[0]),px(ex[1]),"finish","FINISH");const startLine=px(track.points[track.startIndex][0]),finishLine=px(track.points[track.finishIndex][0]);const span=Math.max(1,finishLine-startLine);const progress=clamp((bike.nodes[1].x-startLine)/span,0,1);ctx.fillStyle="#c4c4c4";ctx.fillRect(0,0,W,3);ctx.fillStyle="#29aa27";ctx.fillRect(0,0,W*progress,3)}
-function reset(){if(!track)return;const x=I32(track.startX*2),y=I32(track.startY*2);bike=new MotorcyclePhysics(x,y);elapsed=0;acc=0;last=0;running=true;menu.classList.add("hidden");finish.classList.add("hidden");cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function reset(){if(restartTimer)clearTimeout(restartTimer);restartTimer=0;if(!track)return;const x=I32(track.startX*2),y=I32(track.startY*2);bike=new MotorcyclePhysics(x,y);elapsed=0;acc=0;last=0;running=true;menu.classList.add("hidden");finish.classList.add("hidden");cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 function end(msg){
  running=false;statusEl.textContent=msg;finish.querySelector("b").textContent=msg;
  if(msg==="ФИНИШ!"){
@@ -215,7 +215,7 @@ packFile.addEventListener("change",async()=>{
  }catch(error){statusEl.textContent="ОШИБКА MRG";console.error(error)}
  packFile.value="";
 });document.querySelector("#restart").addEventListener("click",reset);
-document.querySelector("#back").addEventListener("click",()=>{running=false;menu.classList.remove("hidden");finish.classList.add("hidden")});
+document.querySelector("#back").addEventListener("click",()=>{if(restartTimer)clearTimeout(restartTimer);restartTimer=0;running=false;menu.classList.remove("hidden");finish.classList.add("hidden")});
 categoryEl.addEventListener("change",()=>{fillTracks();setTrack(selected())});levelEl.addEventListener("change",()=>setTrack(selected()));
 (async()=>{try{statusEl.textContent="ЗАГРУЗКА УРОВНЕЙ…";archive=await loadMrg("../assets/levels.mrg");originalArchive=archive;categoryEl.replaceChildren();["Лёгкие","Средние","Сложные"].forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;categoryEl.append(o)});fillTracks();setTrack(selected());document.querySelector("#pack-info").textContent=archive.groups.reduce((n,g)=>n+g.length,0)+" ОРИГИНАЛЬНЫХ ТРАСС ИЗ MRG"}catch(e){statusEl.textContent="ОШИБКА";document.querySelector(".overlay p").textContent=e.message;console.error(e)}})();
 new ResizeObserver(resize).observe(canvas);resize();
