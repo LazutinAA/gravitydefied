@@ -204,7 +204,7 @@ export class MotorcyclePhysics {
     const vx=n.ex,vy=n.dy;
     const j3=-I(mul(vx,nx)+mul(vy,ny));
     const k3=-I(mul(vx,-ny)+mul(vy,nx));
-    const l3=I(mul(i1,n.spin)-mul(j1,div(mul(k3,body.radius),1)));
+    const l3=I(mul(i1,n.spin)-mul(j1,div(k3,body.radius)));
     const i4=I(mul(i2,k3)-mul(l1,mul(n.spin,body.radius)));
     const j4=-mul(j2,j3);
     const k4=mul(-i4,-ny),l4=mul(-i4,nx);
