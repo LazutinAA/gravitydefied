@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { MotorcyclePhysics } from "./physics.js";
 
-const flat = () => ({ type: 2, nx: 0, ny: 0 });
+const flat = (x,y,r,k,vx,vy) => ((y/2-0x10000)<0 && vy<0) ? { type: 0, nx: 0, ny: 65536 } : { type: 2, nx: 0, ny: 0 };
 
 test("six-node bike remains finite while settling onto flat ground", () => {
-  const bike = new MotorcyclePhysics(0, 55);
+  const bike = new MotorcyclePhysics(0, 0x300000);
   for (let i = 0; i < 240; i++) bike.step(1 / 60, {}, flat);
   assert.equal(bike.nodes.length, 6);
   for (const p of bike.nodes) {
