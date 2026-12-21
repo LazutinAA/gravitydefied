@@ -55,6 +55,8 @@ function perspectiveTrack(){
   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
   const base=point(px(p[i][0]),px(p[i][1]));
   ctx.beginPath();ctx.moveTo(base.x,base.y);ctx.lineTo(a.x,a.y);ctx.stroke();
+  if(i===track.startIndex)flag((p[i][0]+offset.x)/8192,(p[i][1]+offset.y)/8192,"start","START");
+  if(i===track.finishIndex)flag((p[i][0]+offset.x)/8192,(p[i][1]+offset.y)/8192,"finish","FINISH");
   offset=next;
   if(p[i][0]>right)break;
  }
