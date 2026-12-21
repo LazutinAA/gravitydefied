@@ -328,7 +328,7 @@ export class MotorcyclePhysics {
       }
       if(collision===1){
         let passes=0;
-        while(collision===1&&passes++<256&&!this.crashed){
+        while(collision===1&&passes++<4096&&!this.crashed){
           this._resolve(this.previous);
           collision=this._collide(this.previous,groundAt);
         }
