@@ -1,5 +1,6 @@
 package org.happysanta.gd.Game;
 public class GameView {
+ public static void _dovV(){}
  public void drawFender(float x,float y,int a){}
  public void drawEngine(float x,float y,int a){}
  public void setColor(int r,int g,int b){}
