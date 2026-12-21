@@ -43,7 +43,8 @@ export function parseMrgHeader(buffer) {
 export function parseMrgTrack(buffer, pointer) {
   const view = new DataView(buffer);
   let offset = pointer;
-  let marker = view.getInt8(offset); offset++;
+  need(view, offset, 1, "маркер трассы");
+  const marker = view.getInt8(offset); offset++;
   if (marker === 50) offset += 20;
   const startX = readI32(view, offset); offset += 4;
   const startY = readI32(view, offset); offset += 4;
@@ -72,7 +73,13 @@ export function parseMrgTrack(buffer, pointer) {
     points.push([x, y]);
   }
   // Level.unpackInt stores each coordinate as (value << 16) >> 3.
-  const packedPoints = points.map(([px, py]) => [(px << 13) | 0, (py << 13) | 0]);
+  const packedPoints = [];
+  for (const [px, py] of points) {
+    // Exact Java expression from Level.unpackInt(): (value << 16) >> 3.
+    const point = [(px << 16) >> 3, (py << 16) >> 3];
+    // Level.addPoint() ignores duplicate or backwards X coordinates.
+    if (packedPoints.length === 0 || packedPoints[packedPoints.length - 1][0] < point[0]) packedPoints.push(point);
+  }
   return { startX, startY, finishX, finishY, points: packedPoints, nextOffset: offset };
 }
 
