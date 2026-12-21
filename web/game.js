@@ -178,7 +178,7 @@ function drawBike(){
  line(i5,k6,"#444",1);line(k6,k7,"#444",1);line(i7,k7,"#444",1);
  ctx.restore();
 
-}function draw(){ctx.fillStyle="#dce4e2";ctx.fillRect(0,0,W,H);ctx.fillStyle="#cbd7d4";for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(i*76+20,110+(i%3)*24,34,0,7);ctx.fill()}if(!track)return;const sx=track.points[track.startIndex],ex=track.points[track.finishIndex];const targetX=Math.max(px(track.points[0][0])-110,Math.min(px(track.points.at(-1)[0])-370,bike?bike.center.x-110:cameraX));cameraX+=(targetX-cameraX)*0.125;const targetY=bike?bike.center.y:cameraY;cameraY+=(targetY-cameraY)*0.125;perspectiveTrack();drawShadow();drawBike();lineTrack();if(sx)flag(px(sx[0]),px(sx[1]),"start","START");if(ex)flag(px(ex[0]),px(ex[1]),"finish","FINISH");const span=Math.max(1,startPx(track.finishX)-startPx(track.startX));const progress=clamp((bike.center.x-startPx(track.startX))/span,0,1);ctx.fillStyle="#c4c4c4";ctx.fillRect(0,0,W,3);ctx.fillStyle="#29aa27";ctx.fillRect(0,0,W*progress,3)}
+}function draw(){ctx.fillStyle="#dce4e2";ctx.fillRect(0,0,W,H);ctx.fillStyle="#cbd7d4";for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(i*76+20,110+(i%3)*24,34,0,7);ctx.fill()}if(!track)return;const sx=track.points[track.startIndex],ex=track.points[track.finishIndex];const targetX=Math.max(px(track.points[0][0])-110,Math.min(px(track.points.at(-1)[0])-370,bike?bike.center.x-110:cameraX));cameraX+=(targetX-cameraX)*0.125;const targetY=bike?bike.center.y:cameraY;cameraY+=(targetY-cameraY)*0.125;perspectiveTrack();drawShadow();drawBike();lineTrack();if(sx)flag(px(sx[0]),px(sx[1]),"start","START");if(ex)flag(px(ex[0]),px(ex[1]),"finish","FINISH");const startLine=px(track.points[track.startIndex][0]),finishLine=px(track.points[track.finishIndex][0]);const span=Math.max(1,finishLine-startLine);const progress=clamp((bike.nodes[1].x-startLine)/span,0,1);ctx.fillStyle="#c4c4c4";ctx.fillRect(0,0,W,3);ctx.fillStyle="#29aa27";ctx.fillRect(0,0,W*progress,3)}
 function reset(){if(!track)return;const x=I32(track.startX*2),y=I32(track.startY*2);bike=new MotorcyclePhysics(x,y);elapsed=0;acc=0;last=0;running=true;menu.classList.add("hidden");finish.classList.add("hidden");cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 function end(msg){
  running=false;statusEl.textContent=msg;finish.querySelector("b").textContent=msg;
@@ -188,7 +188,7 @@ function end(msg){
  }
  finish.classList.remove("hidden");
 }
-function step(){elapsed+=DT;bike.step(DT,keys,trackCollision);const c=bike.center;if(bike.crashed)end("АВАРИЯ");if(c.x>=startPx(track.finishX))end("ФИНИШ!");timerEl.textContent=new Date(elapsed*1000).toISOString().slice(14,23)}
+function step(){elapsed+=DT;bike.step(DT,keys,trackCollision);const c=bike.center;if(bike.crashed)end("АВАРИЯ");if(bike.nodes[1].rawX>=track.points[track.finishIndex][0]*2)end("ФИНИШ!");timerEl.textContent=new Date(elapsed*1000).toISOString().slice(14,23)}
 function loop(ts){if(!running)return;if(!last)last=ts;acc+=Math.min(.1,(ts-last)/1000);last=ts;while(acc>=DT&&running){step();acc-=DT}draw();if(running)raf=requestAnimationFrame(loop)}
 function setKey(k,v){keys[k]=v;document.querySelectorAll('[data-key="'+k+'"]').forEach(b=>b.classList.toggle("active",v))}
 const map={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"gas",Space:"gas",ArrowDown:"brake"};
